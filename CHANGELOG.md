@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Fixed (Contacts page lost the navigation)
+
+- The account creation (`/auth/register`) and email confirmation pages also use the public layout (brand panel + Back link). `/contacts` no longer drops the layout. Signed-in users see it inside the app shell with the sidebar; anonymous visitors (from the login page) see it in a new public layout with the same dark brand panel as the login page and a Back link. The brand panel is extracted into a shared `AuthBrandPanelComponent` used by login and the public layout. New `anonymousMatch` route matcher + spec. Frontend only; all modes.
+
 ### Changed (Public Contacts page redesign)
 
 - Public `/contacts` page now shows each phone, email and Telegram channel as a clickable card with an icon, hover state and a short subtitle; `@handle` Telegram entries link to `https://t.me/<handle>`. New i18n key `contacts.subtitle` (en, uk). Frontend only; applies to all modes.

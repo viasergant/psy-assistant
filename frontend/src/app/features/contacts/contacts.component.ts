@@ -1,7 +1,5 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { AuthService } from '../../core/auth/auth.service';
 import { PlatformContacts } from './contacts.model';
 import { ContactsService } from './contacts.service';
 
@@ -12,14 +10,9 @@ import { ContactsService } from './contacts.service';
 @Component({
   selector: 'app-contacts',
   standalone: true,
-  imports: [RouterLink, TranslocoPipe],
+  imports: [TranslocoPipe],
   template: `
     <main class="contacts-page">
-      <a class="back-link" [routerLink]="backLink()">
-        <i class="pi pi-arrow-left" aria-hidden="true"></i>
-        {{ 'contacts.back' | transloco }}
-      </a>
-
       <header class="hero">
         <h1>{{ 'contacts.title' | transloco }}</h1>
         <p class="subtitle">{{ 'contacts.subtitle' | transloco }}</p>
@@ -75,11 +68,6 @@ import { ContactsService } from './contacts.service';
   `,
   styles: [`
     .contacts-page { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
-    .back-link {
-      display: inline-flex; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem;
-      color: var(--color-text-secondary); text-decoration: none; font-weight: 500;
-      &:hover { color: var(--color-accent); }
-    }
     .hero { margin-bottom: 2rem; }
     .hero h1 { margin: 0 0 0.5rem; font-size: 2.25rem; font-weight: 700; }
     .subtitle { margin: 0; color: var(--color-text-secondary); font-size: 1.0625rem; }
@@ -117,7 +105,6 @@ import { ContactsService } from './contacts.service';
 })
 export class ContactsComponent implements OnInit {
   private readonly service = inject(ContactsService);
-  private readonly auth = inject(AuthService);
 
   readonly contacts = signal<PlatformContacts | null>(null);
   readonly loading = signal(true);
@@ -139,10 +126,6 @@ export class ContactsComponent implements OnInit {
   isEmpty(): boolean {
     const c = this.contacts();
     return !c || (!c.phone && !c.email && c.telegramChannels.length === 0);
-  }
-
-  backLink(): string {
-    return this.auth.isAuthenticated() ? '/' : '/auth/login';
   }
 
   telegramHref(channel: string): string {

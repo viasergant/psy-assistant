@@ -5,6 +5,7 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { AuthService } from '../../../core/auth/auth.service';
+import { AuthBrandPanelComponent } from '../../../layout/public/auth-brand-panel.component';
 import { AppIfModeDirective } from '../../../core/mode/app-if-mode.directive';
 
 /**
@@ -17,16 +18,10 @@ import { AppIfModeDirective } from '../../../core/mode/app-if-mode.directive';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe, AppIfModeDirective],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslocoPipe, AppIfModeDirective, AuthBrandPanelComponent],
   template: `
     <div class="login-wrapper">
-      <aside class="login-brand">
-        <div class="brand-content">
-          <div class="brand-mark">PSY</div>
-          <h2>PSY Assistant</h2>
-          <p>Practice management for<br>psychology professionals</p>
-        </div>
-      </aside>
+      <app-auth-brand-panel />
 
       <section class="login-panel">
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -90,43 +85,6 @@ import { AppIfModeDirective } from '../../../core/mode/app-if-mode.directive';
     .login-wrapper {
       display: flex;
       min-height: 100vh;
-    }
-    /* ── Brand panel (left, dark) ── */
-    .login-brand {
-      flex: 0 0 400px;
-      background: #141E2B;
-      background-image:
-        radial-gradient(ellipse at 22% 78%, rgba(14,165,160,.20) 0%, transparent 52%),
-        radial-gradient(ellipse at 78% 18%, rgba(14,165,160,.09) 0%, transparent 48%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 2.5rem;
-    }
-    .brand-content {
-      text-align: center;
-      max-width: 260px;
-    }
-    .brand-mark {
-      font-size: 2.75rem;
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      color: #0EA5A0;
-      line-height: 1;
-      margin-bottom: 1.5rem;
-    }
-    .brand-content h2 {
-      margin: 0 0 0.875rem;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      color: #F1F5F9;
-    }
-    .brand-content p {
-      margin: 0;
-      font-size: 0.9375rem;
-      color: #64748B;
-      line-height: 1.65;
     }
     /* ── Form panel (right) ── */
     .login-panel {
@@ -248,7 +206,6 @@ import { AppIfModeDirective } from '../../../core/mode/app-if-mode.directive';
       color: #64748B;
     }
     @media (max-width: 680px) {
-      .login-brand { display: none; }
       .login-panel { background: #FFFFFF; }
     }
   `]

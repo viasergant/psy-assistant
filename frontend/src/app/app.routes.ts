@@ -4,12 +4,27 @@ import { authGuard } from './core/auth/auth.guard';
 import { mustChangePasswordGuard } from './core/auth/guards/must-change-password.guard';
 import { profileCompletionGuard } from './core/auth/guards/profile-completion.guard';
 import { roleGuard } from './core/auth/guards/role.guard';
+import { anonymousMatch } from './core/auth/guards/anonymous.guard';
 import { globalAdminGuard } from './core/auth/guards/global-admin.guard';
 import { NAV_ITEMS, ROUTE_ROLES } from './core/auth/permissions.config';
 import { PermissionService } from './core/auth/permission.service';
+import { PublicLayoutComponent } from './layout/public/public-layout.component';
 import { ShellComponent } from './layout/shell/shell.component';
 
 export const appRoutes: Routes = [
+  {
+    // Anonymous visitors get the page in the public layout (login-style brand panel);
+    // signed-in users fall through to the 'contacts' child of the guarded shell below.
+    path: 'contacts',
+    canMatch: [anonymousMatch],
+    component: PublicLayoutComponent,
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/contacts/contacts.component').then(m => m.ContactsComponent)
+      }
+    ]
+  },
   {
     path: '',
     component: ShellComponent,
@@ -65,6 +80,10 @@ export const appRoutes: Routes = [
         loadChildren: () => import('./features/global-admin/global-admin.routes')
       },
       {
+        path: 'contacts',
+        loadComponent: () => import('./features/contacts/contacts.component').then(m => m.ContactsComponent)
+      },
+      {
         path: 'settings',
         canActivate: [roleGuard(ROUTE_ROLES['settings'])],
         loadChildren: () => import('./features/settings/settings.routes')
@@ -77,10 +96,6 @@ export const appRoutes: Routes = [
     loadComponent: () => 
       import('./features/therapists/profile-wizard/therapist-profile-wizard.component')
         .then(m => m.TherapistProfileWizardComponent)
-  },
-  {
-    path: 'contacts',
-    loadComponent: () => import('./features/contacts/contacts.component').then(m => m.ContactsComponent)
   },
   {
     path: 'auth',

@@ -1,10 +1,10 @@
 :host {
+  // Rendered inside the public layout (brand panel on the left), which provides the background.
   display: flex;
-  min-height: 100vh;
+  flex: 1;
   align-items: center;
   justify-content: center;
   padding: 2rem 1rem;
-  background: #F5F4F1;
 }
 
 .auth-card {

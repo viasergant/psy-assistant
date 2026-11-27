@@ -286,7 +286,8 @@ export class EditLeadDialogComponent implements OnInit {
     const map: Record<LeadStatus, LeadStatus[]> = {
       NEW: ['CONTACTED', 'INACTIVE'],
       CONTACTED: ['QUALIFIED', 'INACTIVE'],
-      QUALIFIED: ['CONVERTED', 'INACTIVE'],
+      // CONVERTED is reached only via the Convert button, which creates the client.
+      QUALIFIED: ['INACTIVE'],
       CONVERTED: [],
       INACTIVE: [],
     };

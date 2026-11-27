@@ -177,6 +177,19 @@ class LeadServiceTest {
     }
 
     @Test
+    void transitionStatusQualifiedToConvertedThrows422WithoutChangingLead() {
+        Lead lead = makeLead(leadId, "Jane", LeadStatus.QUALIFIED);
+        when(leadRepository.findById(leadId)).thenReturn(Optional.of(lead));
+
+        assertThatThrownBy(() ->
+                service.transitionStatus(leadId, LeadStatus.CONVERTED, actorId))
+                .isInstanceOf(InvalidStatusTransitionException.class);
+
+        assertThat(lead.getStatus()).isEqualTo(LeadStatus.QUALIFIED);
+        verify(leadRepository, never()).save(any());
+    }
+
+    @Test
     void transitionStatusConvertedToAnyThrows422() {
         Lead lead = makeLead(leadId, "Jane", LeadStatus.CONVERTED);
         when(leadRepository.findById(leadId)).thenReturn(Optional.of(lead));

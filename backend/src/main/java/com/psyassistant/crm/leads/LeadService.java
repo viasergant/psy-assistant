@@ -236,7 +236,8 @@ public class LeadService {
         Lead lead = findById(id);
         LeadStatus from = lead.getStatus();
 
-        if (!from.canTransitionTo(target)) {
+        // CONVERTED must go through convertLead, which creates the client record.
+        if (target == LeadStatus.CONVERTED || !from.canTransitionTo(target)) {
             throw new InvalidStatusTransitionException(from, target);
         }
 

@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Fixed (lead marked CONVERTED without a client)
+
+- The lead edit dialog's "Move to status" dropdown offered `CONVERTED`, and `PATCH /api/v1/leads/{id}/status` accepted it, so a lead could become `CONVERTED` with no client record (missing from the client list). `CONVERTED` is now reachable only through `POST /leads/{id}/convert`; the status endpoint returns 422 for it and the dropdown no longer lists it. Affects `solo`, `clinic` and `saas`. Leads already stuck in this state need a data repair. `LeadServiceTest` covers the rejection.
+
 ### Changed (SaaS sign-ups no longer get SYSTEM_ADMINISTRATOR)
 
 - Therapists who self-register in `saas` mode now receive therapist, reception/admin, finance and supervisor roles, but not `SYSTEM_ADMINISTRATOR`. Existing registered accounts keep their current roles. Affects `saas` only; `solo` (`SoloUserInitRunner`) and `clinic` (setup admin) are unchanged. `RegistrationServiceTest` asserts the role set.

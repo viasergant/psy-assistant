@@ -59,8 +59,7 @@ public class RegistrationService {
             UserRole.RECEPTION_ADMIN_STAFF,
             UserRole.THERAPIST,
             UserRole.SUPERVISOR,
-            UserRole.FINANCE,
-            UserRole.SYSTEM_ADMINISTRATOR
+            UserRole.FINANCE
     );
 
     @Value("${app.frontend-base-url}")

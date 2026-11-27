@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Changed (SaaS sign-ups no longer get SYSTEM_ADMINISTRATOR)
+
+- Therapists who self-register in `saas` mode now receive therapist, reception/admin, finance and supervisor roles, but not `SYSTEM_ADMINISTRATOR`. Existing registered accounts keep their current roles. Affects `saas` only; `solo` (`SoloUserInitRunner`) and `clinic` (setup admin) are unchanged. `RegistrationServiceTest` asserts the role set.
+
 ### Changed (Default language is Ukrainian)
 
 - Visitors who have not chosen a language (login, registration, contacts when signed out) now see Ukrainian instead of English; the browser language is no longer consulted. The default is no longer written to the `pa_locale` cookie, so only an explicit choice or a signed-in user's saved language persists; visitors who already have an `en` cookie keep English. Frontend only; all modes.

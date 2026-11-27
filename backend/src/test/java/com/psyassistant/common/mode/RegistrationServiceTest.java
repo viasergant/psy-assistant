@@ -78,6 +78,8 @@ class RegistrationServiceTest {
         verify(userRepo).save(user.capture());
         assertThat(user.getValue().isActive()).isFalse();
         assertThat(user.getValue().isEmailVerified()).isFalse();
+        assertThat(user.getValue().getRoles()).containsExactlyInAnyOrder(
+                UserRole.RECEPTION_ADMIN_STAFF, UserRole.THERAPIST, UserRole.SUPERVISOR, UserRole.FINANCE);
         verify(provisioner).ensureProfile(user.getValue());
         ArgumentCaptor<EmailMessage> msg = ArgumentCaptor.forClass(EmailMessage.class);
         verify(email).queue(msg.capture());

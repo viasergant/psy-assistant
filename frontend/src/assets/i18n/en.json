@@ -69,6 +69,7 @@
   },
   "contacts": {
     "title": "Contacts",
+    "subtitle": "Get in touch with us — choose the way that suits you best.",
     "back": "Back",
     "loading": "Loading…",
     "loadError": "Could not load contacts. Please try again later.",

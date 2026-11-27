@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Changed (Public Contacts page redesign)
+
+- Public `/contacts` page now shows each phone, email and Telegram channel as a clickable card with an icon, hover state and a short subtitle; `@handle` Telegram entries link to `https://t.me/<handle>`. New i18n key `contacts.subtitle` (en, uk). Frontend only; applies to all modes.
+
 ### Changed (Global Admin tab order)
 
 - Global Admin Settings tabs are now Users, Contacts, Risk Flag Types (Risk Flag Types last); `/global-admin` opens on Users. Frontend only; affects the `saas` mode (GLOBAL_ADMIN) UI.

@@ -65,6 +65,7 @@ Rules of thumb:
 ## Conventions
 
 - Every change gets an entry under `[Unreleased]` in the root `CHANGELOG.md`.
+- Commit directly to `main` when asked to commit (no feature branch or PR), unless a `feature/PA-<n>-slug` branch is explicitly requested. Do not push unless asked.
 - Jira: project PSY-ASSISTANT, tickets prefixed `PA-*`; feature branches are named `feature/PA-<n>-slug`. GitHub and Jira MCP servers are configured (`.mcp.json`, git-ignored).
 - Never log client PII — opaque identifiers only (`docs/adr/001-observability.md`).
 - Deploy: `./scripts/deploy.sh` (`--skip-tests`, `--frontend-only`, `--backend-only`); server provisioning and Caddy/systemd operations are documented in `backend/README.md`.

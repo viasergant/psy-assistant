@@ -15,7 +15,8 @@ import java.util.UUID;
  * @param fullName            client's full name
  * @param contactMethods      at least one contact method
  * @param notes               optional free-text notes
- * @param assignedTherapistId optional therapist profile id; must belong to the caller's organization
+ * @param assignedTherapistId optional therapist profile id; must belong to the caller's
+ *                            organization and have a linked user, whose id is stored on the client
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CreateClientRequest(

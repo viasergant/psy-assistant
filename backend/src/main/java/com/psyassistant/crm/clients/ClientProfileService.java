@@ -99,12 +99,12 @@ public class ClientProfileService {
         }
 
         UUID orgId = TenantContext.require();
-        requireTherapistInOrg(request.assignedTherapistId(), orgId);
+        UUID assignedUserId = resolveTherapistUserId(request.assignedTherapistId(), orgId);
 
         Client client = new Client(request.fullName());
         client.setOrgId(orgId);
         client.setOwnerId(actorId);
-        client.setAssignedTherapistId(request.assignedTherapistId());
+        client.setAssignedTherapistId(assignedUserId);
         client.setNotes(request.notes());
 
         List<ClientContactMethod> contactMethods = new ArrayList<>();
@@ -123,16 +123,20 @@ public class ClientProfileService {
         return ClientDetailDto.from(saved, List.of(), null, true, true, true, null);
     }
 
-    private void requireTherapistInOrg(final UUID therapistId, final UUID orgId) {
-        if (therapistId == null) {
-            return;
+    /**
+     * Maps a therapist profile id to the linked user id, which is what
+     * {@code clients.assigned_therapist_id} stores (FK to {@code users}).
+     * Returns null when no therapist was requested.
+     */
+    private UUID resolveTherapistUserId(final UUID therapistProfileId, final UUID orgId) {
+        if (therapistProfileId == null) {
+            return null;
         }
-        boolean inOrg = therapistProfileRepository.findById(therapistId)
-                .map(t -> orgId.equals(t.getOrgId()))
-                .orElse(false);
-        if (!inOrg) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Assigned therapist not found");
-        }
+        return therapistProfileRepository.findById(therapistProfileId)
+                .filter(t -> orgId.equals(t.getOrgId()))
+                .map(t -> t.getUserId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNPROCESSABLE_ENTITY, "Assigned therapist not found"));
     }
 
     /**

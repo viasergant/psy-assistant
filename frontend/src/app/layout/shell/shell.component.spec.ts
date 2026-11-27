@@ -26,10 +26,11 @@ function makeAuthService(): Pick<AuthService, 'logout'> {
   return { logout: jasmine.createSpy('logout') };
 }
 
-function makePermissionService(roles: string[]): Pick<PermissionService, 'hasAnyRole' | 'roles'> {
+function makePermissionService(roles: string[]): Pick<PermissionService, 'hasAnyRole' | 'roles' | 'isGlobalAdmin'> {
   return {
     roles: jasmine.createSpy('roles').and.returnValue(roles) as unknown as PermissionService['roles'],
     hasAnyRole: (required: string[]) => roles.some(r => required.includes(r)),
+    isGlobalAdmin: (() => false) as unknown as PermissionService['isGlobalAdmin'],
   };
 }
 
@@ -103,6 +104,18 @@ describe('ShellComponent.visibleNav', () => {
     const nav = component.visibleNav();
     // With all roles, all NAV_ITEMS should be visible in CLINIC mode
     expect(nav.length).toBe(NAV_ITEMS.length);
+  });
+
+  it('hides the leads nav item in SAAS mode', () => {
+    expect(buildComponent('SAAS').component.visibleNav().some(i => i.route === '/leads')).toBeFalse();
+  });
+
+  it('shows the leads nav item in SOLO mode', () => {
+    expect(buildComponent('SOLO').component.visibleNav().some(i => i.route === '/leads')).toBeTrue();
+  });
+
+  it('shows the leads nav item in CLINIC mode', () => {
+    expect(buildComponent('CLINIC').component.visibleNav().some(i => i.route === '/leads')).toBeTrue();
   });
 
   it('hides reports for a therapist in SOLO mode but shows it in CLINIC mode', () => {

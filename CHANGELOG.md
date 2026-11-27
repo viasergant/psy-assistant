@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Changed (Leads menu item hidden in saas)
+
+- The "Leads" entry is no longer shown in the side navigation in `saas` mode (`NavItem.hiddenInModes` in `core/auth/permissions.config.ts`, applied in `ShellComponent.visibleNav`). Frontend only; `solo` and `clinic` are unchanged. The `/leads` route itself is not blocked. Covered by `shell.component.spec.ts`.
+
 ### Added (create a client directly, without a lead)
 
 - New `POST /api/v1/clients` (`MANAGE_CLIENTS`) creates a client in the caller's organization without a lead (`ClientProfileService.createClient`, `CreateClientRequest`); an optional `assignedTherapistId` must belong to the same organization (422 otherwise). The Clients page has a "New client" button opening `create-client-dialog`; in `clinic` it offers a therapist picker, in `solo`/`saas` the single therapist is assigned automatically. The client-code helper moved to `ClientCodeGenerator`, shared with lead conversion. Affects `solo`, `clinic` and `saas`. Covered by `ClientProfileServiceTest`, `ClientControllerTest`, the dialog spec and `test_clients.py`.

@@ -45,6 +45,7 @@ export class ShellComponent {
     const mode = this.currentMode();
     return NAV_ITEMS.filter(item => {
       if (item.globalAdminOnly) return this.permissionService.isGlobalAdmin();
+      if (mode && item.hiddenInModes?.includes(mode)) return false;
       const roles = isSingleTherapistMode(mode) && item.singleTherapistRoles
         ? item.singleTherapistRoles
         : item.roles;

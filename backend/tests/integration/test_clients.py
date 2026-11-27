@@ -23,6 +23,7 @@ def client_setup(session_admin_client, reference_data):
         expected_status=201
     )
     therapist_id = therapist_response.json()["therapistProfile"]["id"]
+    therapist_user_id = therapist_response.json()["userDetails"]["id"]
 
     # Create lead and convert to client
     lead_payload = DataFactory.lead(email=DataFactory.unique_email("client-test-lead"))
@@ -46,6 +47,7 @@ def client_setup(session_admin_client, reference_data):
 
     return {
         "therapist_id": therapist_id,
+        "therapist_user_id": therapist_user_id,
         "client_id": client_id,
         "risk_flag_types": risk_flag_types
     }
@@ -237,17 +239,17 @@ def test_create_client_rejects_blank_name_and_bad_contact_type(admin_client):
 
 
 def test_create_client_with_assigned_therapist(admin_client, client_setup):
-    """An in-organization therapist is stored on the new client."""
+    """The request takes a therapist profile id; the client stores the therapist's user id."""
     payload = {
         "fullName": "Assigned Client",
         "contactMethods": [{"type": "PHONE", "value": DataFactory.unique_phone(), "isPrimary": True}],
         "assignedTherapistId": client_setup["therapist_id"],
     }
     created = admin_client.post("/api/v1/clients", json=payload, expected_status=201).json()
-    assert created["assignedTherapistId"] == client_setup["therapist_id"]
+    assert created["assignedTherapistId"] == client_setup["therapist_user_id"]
 
     fetched = admin_client.get(f"/api/v1/clients/{created['id']}", expected_status=200).json()
-    assert fetched["assignedTherapistId"] == client_setup["therapist_id"]
+    assert fetched["assignedTherapistId"] == client_setup["therapist_user_id"]
 
 
 def test_create_client_with_unknown_therapist_returns_422(admin_client):

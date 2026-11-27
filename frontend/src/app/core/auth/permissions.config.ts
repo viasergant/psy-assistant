@@ -1,3 +1,5 @@
+import type { AppMode } from '../mode/app-mode.service';
+
 export type AppRole = 'THERAPIST' | 'FINANCE' | 'RECEPTION_ADMIN_STAFF' | 'SYSTEM_ADMINISTRATOR' | 'SUPERVISOR';
 
 export const ROUTE_ROLES: Readonly<Record<string, AppRole[]>> = {
@@ -35,13 +37,16 @@ export interface NavItem {
   clinicOnly?: boolean;
   /** Roles that see the item in SOLO/SAAS mode, overriding `roles` (e.g. no reports available to a solo therapist). */
   singleTherapistRoles?: AppRole[];
+  /** Deployment modes in which the item is hidden (e.g. leads are not used in SAAS). */
+  hiddenInModes?: AppMode[];
   /** When true, the item is only shown for the configured global admin account. */
   globalAdminOnly?: boolean;
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
   { labelKey: 'nav.clients',     route: '/clients',      roles: ROUTE_ROLES['clients'],  icon: 'pi-users' },
-  { labelKey: 'nav.leads',       route: '/leads',        roles: ROUTE_ROLES['leads'],    icon: 'pi-user-plus' },
+  { labelKey: 'nav.leads',       route: '/leads',        roles: ROUTE_ROLES['leads'],    icon: 'pi-user-plus',
+    hiddenInModes: ['SAAS'] },
   { labelKey: 'nav.schedule',    route: '/schedule',     roles: ROUTE_ROLES['schedule'], icon: 'pi-calendar' },
   { labelKey: 'nav.sessions',    route: '/sessions',     roles: ROUTE_ROLES['sessions'], icon: 'pi-comments' },
   { labelKey: 'nav.billing',     route: '/billing',      roles: ROUTE_ROLES['billing'],  icon: 'pi-wallet' },

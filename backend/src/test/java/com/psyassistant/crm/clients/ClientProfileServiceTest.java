@@ -277,6 +277,47 @@ class ClientProfileServiceTest {
     }
 
     @Test
+    void createClientStoresTheTherapistsUserIdNotTheProfileId() {
+        UUID orgId = UUID.randomUUID();
+        UUID therapistUserId = UUID.randomUUID();
+        TenantContext.set(orgId);
+        setAuth(UUID.randomUUID(), "MANAGE_CLIENTS");
+        TherapistProfile profile = new TherapistProfile();
+        profile.setOrgId(orgId);
+        profile.setUserId(therapistUserId);
+        when(therapistProfileRepository.findById(therapistId)).thenReturn(Optional.of(profile));
+        when(clientRepository.save(any(Client.class))).thenAnswer(inv -> {
+            Client c = inv.getArgument(0);
+            ReflectionTestUtils.setField(c, "id", clientId);
+            return c;
+        });
+
+        service.createClient(new CreateClientRequest("Jane Doe",
+                List.of(new ContactMethodRequest("EMAIL", "j@example.com", true)), null, therapistId),
+                UUID.randomUUID(), "actor");
+
+        ArgumentCaptor<Client> captor = ArgumentCaptor.forClass(Client.class);
+        verify(clientRepository, org.mockito.Mockito.atLeastOnce()).save(captor.capture());
+        assertThat(captor.getValue().getAssignedTherapistId()).isEqualTo(therapistUserId);
+    }
+
+    @Test
+    void createClientRejectsTherapistWithoutLinkedUser() {
+        UUID orgId = UUID.randomUUID();
+        TenantContext.set(orgId);
+        setAuth(UUID.randomUUID(), "MANAGE_CLIENTS");
+        TherapistProfile profile = new TherapistProfile();
+        profile.setOrgId(orgId);
+        when(therapistProfileRepository.findById(therapistId)).thenReturn(Optional.of(profile));
+        CreateClientRequest request = new CreateClientRequest("Jane Doe",
+                List.of(new ContactMethodRequest("EMAIL", "j@example.com", true)), null, therapistId);
+
+        assertThatThrownBy(() -> service.createClient(request, UUID.randomUUID(), "actor"))
+                .isInstanceOf(ResponseStatusException.class);
+        verify(clientRepository, never()).save(any());
+    }
+
+    @Test
     void createClientRejectsTherapistFromAnotherOrg() {
         TenantContext.set(UUID.randomUUID());
         setAuth(UUID.randomUUID(), "MANAGE_CLIENTS");

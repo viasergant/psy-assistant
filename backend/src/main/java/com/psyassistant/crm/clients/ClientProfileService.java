@@ -1,14 +1,18 @@
 package com.psyassistant.crm.clients;
 
+import com.psyassistant.common.tenant.TenantContext;
 import com.psyassistant.crm.clients.audit.ClientProfileAuditRecorder;
 import com.psyassistant.crm.clients.dto.ClientDetailDto;
 import com.psyassistant.crm.clients.dto.ClientListDto;
 import com.psyassistant.crm.clients.dto.ClientPageResponse;
 import com.psyassistant.crm.clients.dto.ClientSummaryDto;
+import com.psyassistant.crm.clients.dto.CreateClientRequest;
 import com.psyassistant.crm.clients.dto.UpdateClientProfileRequest;
 import com.psyassistant.crm.clients.dto.UpdateClientTagsRequest;
+import com.psyassistant.crm.leads.dto.ContactMethodRequest;
 import com.psyassistant.sessions.domain.SessionStatus;
 import com.psyassistant.sessions.repository.SessionRecordRepository;
+import com.psyassistant.therapists.repository.TherapistProfileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -22,6 +26,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -48,12 +54,15 @@ public class ClientProfileService {
                         "image/webp"
         );
 
+    private static final Logger LOG = LoggerFactory.getLogger(ClientProfileService.class);
+
     private final ClientRepository clientRepository;
         private final ClientTagRepository clientTagRepository;
     private final ClientProfileAuditRecorder auditRecorder;
         private final ClientPhotoStorage photoStorage;
         private final long photoMaxBytes;
     private final SessionRecordRepository sessionRecordRepository;
+    private final TherapistProfileRepository therapistProfileRepository;
 
     /**
      * Constructs the service.
@@ -64,13 +73,66 @@ public class ClientProfileService {
                                 final ClientPhotoStorage photoStorage,
                                 @Value("${app.client-profile.photo.max-bytes:5242880}")
                                 final long photoMaxBytes,
-                                final SessionRecordRepository sessionRecordRepository) {
+                                final SessionRecordRepository sessionRecordRepository,
+                                final TherapistProfileRepository therapistProfileRepository) {
         this.clientRepository = clientRepository;
         this.clientTagRepository = clientTagRepository;
         this.auditRecorder = auditRecorder;
         this.photoStorage = photoStorage;
         this.photoMaxBytes = photoMaxBytes;
         this.sessionRecordRepository = sessionRecordRepository;
+        this.therapistProfileRepository = therapistProfileRepository;
+    }
+
+    /**
+     * Creates a client directly, without going through the lead stage.
+     *
+     * <p>The client belongs to the caller's organization and is owned by the caller.
+     * An optional assigned therapist must belong to the same organization.
+     */
+    @Transactional
+    public ClientDetailDto createClient(final CreateClientRequest request,
+                                        final UUID actorId,
+                                        final String actorName) {
+        if (!hasAuthority("MANAGE_CLIENTS")) {
+            throw new AccessDeniedException("Access denied");
+        }
+
+        UUID orgId = TenantContext.require();
+        requireTherapistInOrg(request.assignedTherapistId(), orgId);
+
+        Client client = new Client(request.fullName());
+        client.setOrgId(orgId);
+        client.setOwnerId(actorId);
+        client.setAssignedTherapistId(request.assignedTherapistId());
+        client.setNotes(request.notes());
+
+        List<ClientContactMethod> contactMethods = new ArrayList<>();
+        for (ContactMethodRequest cm : request.contactMethods()) {
+            contactMethods.add(new ClientContactMethod(client, cm.type(), cm.value(), cm.isPrimary()));
+        }
+        client.setContactMethods(contactMethods);
+
+        clientRepository.save(client);
+        client.setClientCode(ClientCodeGenerator.forClientId(client.getId()));
+        Client saved = clientRepository.save(client);
+
+        auditRecorder.recordCreated(saved.getId(), actorId, actorName);
+        LOG.info("event=CLIENT_CREATED actorId={} clientId={}", actorId, saved.getId());
+
+        return ClientDetailDto.from(saved, List.of(), null, true, true, true, null);
+    }
+
+    private void requireTherapistInOrg(final UUID therapistId, final UUID orgId) {
+        if (therapistId == null) {
+            return;
+        }
+        boolean inOrg = therapistProfileRepository.findById(therapistId)
+                .map(t -> orgId.equals(t.getOrgId()))
+                .orElse(false);
+        if (!inOrg) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Assigned therapist not found");
+        }
     }
 
     /**

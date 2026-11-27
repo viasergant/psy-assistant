@@ -197,3 +197,64 @@ def test_client_access_requires_authentication(unauthenticated_client):
     response = unauthenticated_client.get("/api/v1/clients", allow_error=True)
 
     assert response.status_code == 401, "Unauthenticated request should return 401"
+
+
+def test_create_client_directly(admin_client):
+    """A client can be created without a lead and appears in the list."""
+    payload = {
+        "fullName": "Direct Client",
+        "contactMethods": [{"type": "EMAIL", "value": DataFactory.unique_email("direct"), "isPrimary": True}],
+    }
+    response = admin_client.post("/api/v1/clients", json=payload, expected_status=201)
+    body = response.json()
+    assert body["fullName"] == "Direct Client"
+    assert body["sourceLeadId"] is None
+    assert body["clientCode"].startswith("CL-")
+
+    listed = admin_client.get("/api/v1/clients").json()
+    assert body["id"] in [c["id"] for c in listed]
+
+
+def test_create_client_requires_contact_method(admin_client):
+    admin_client.post(
+        "/api/v1/clients",
+        json={"fullName": "No Contact", "contactMethods": []},
+        expected_status=400,
+    )
+
+
+def test_create_client_rejects_blank_name_and_bad_contact_type(admin_client):
+    admin_client.post(
+        "/api/v1/clients",
+        json={"fullName": "  ", "contactMethods": [{"type": "EMAIL", "value": "a@example.com", "isPrimary": True}]},
+        expected_status=400,
+    )
+    admin_client.post(
+        "/api/v1/clients",
+        json={"fullName": "Bad Type", "contactMethods": [{"type": "FAX", "value": "123", "isPrimary": True}]},
+        expected_status=400,
+    )
+
+
+def test_create_client_with_assigned_therapist(admin_client, client_setup):
+    """An in-organization therapist is stored on the new client."""
+    payload = {
+        "fullName": "Assigned Client",
+        "contactMethods": [{"type": "PHONE", "value": DataFactory.unique_phone(), "isPrimary": True}],
+        "assignedTherapistId": client_setup["therapist_id"],
+    }
+    created = admin_client.post("/api/v1/clients", json=payload, expected_status=201).json()
+    assert created["assignedTherapistId"] == client_setup["therapist_id"]
+
+    fetched = admin_client.get(f"/api/v1/clients/{created['id']}", expected_status=200).json()
+    assert fetched["assignedTherapistId"] == client_setup["therapist_id"]
+
+
+def test_create_client_with_unknown_therapist_returns_422(admin_client):
+    """A therapist id that does not exist in the caller's organization is rejected."""
+    payload = {
+        "fullName": "Ghost Therapist Client",
+        "contactMethods": [{"type": "EMAIL", "value": DataFactory.unique_email("ghost"), "isPrimary": True}],
+        "assignedTherapistId": "00000000-0000-0000-0000-000000000099",
+    }
+    admin_client.post("/api/v1/clients", json=payload, expected_status=422)

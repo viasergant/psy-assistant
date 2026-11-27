@@ -127,3 +127,11 @@ export interface UpdateClientProfilePayload {
   emergencyContactPhone: string | null;
   emergencyContactEmail: string | null;
 }
+
+/** Request body for creating a client directly, without a lead. */
+export interface CreateClientPayload {
+  fullName: string;
+  contactMethods: { type: 'EMAIL' | 'PHONE' | 'MESSENGER'; value: string; isPrimary: boolean }[];
+  notes?: string;
+  assignedTherapistId?: string;
+}

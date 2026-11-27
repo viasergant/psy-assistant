@@ -811,6 +811,22 @@
 | Action | `PUT /api/v1/clients/{id}` valid payload |
 | HTTP status | 403 |
 
+### CLT-021 — Create client directly without a lead
+
+| Field | Value |
+|---|---|
+| Actor | STAFF (requires `MANAGE_CLIENTS`) |
+| Action | `POST /api/v1/clients` with `fullName` and at least one contact method |
+| Expected result | Client created in the caller's organization, owned by the caller, `clientCode` set, `sourceLeadId` null; appears in `GET /api/v1/clients` |
+| HTTP status | 201 |
+
+### CLT-022 — Create client validates input and permissions
+
+| Field | Value |
+|---|---|
+| Action | `POST /api/v1/clients` with empty `contactMethods` or blank `fullName`; or without `MANAGE_CLIENTS`; or with an `assignedTherapistId` from another organization |
+| HTTP status | 400 (validation) · 403 (no authority) · 422 (foreign therapist) |
+
 ---
 
 ## 6. Therapist Onboarding

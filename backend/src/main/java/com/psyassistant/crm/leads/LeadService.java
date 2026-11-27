@@ -4,6 +4,7 @@ import com.psyassistant.common.audit.AuditLog;
 import com.psyassistant.common.audit.AuditLogService;
 import com.psyassistant.common.tenant.TenantContext;
 import com.psyassistant.crm.clients.Client;
+import com.psyassistant.crm.clients.ClientCodeGenerator;
 import com.psyassistant.crm.clients.ClientContactMethod;
 import com.psyassistant.crm.clients.ClientRepository;
 import com.psyassistant.crm.leads.dto.ContactMethodRequest;
@@ -373,7 +374,7 @@ public class LeadService {
         }
 
                 // 7b. Set immutable client code after UUID is assigned.
-                client.setClientCode(buildClientCode(client.getId()));
+                client.setClientCode(ClientCodeGenerator.forClientId(client.getId()));
                 clientRepository.save(client);
 
         // 8. Update lead status and back-link
@@ -433,11 +434,6 @@ public class LeadService {
                         u -> u.getFullName() != null ? u.getFullName() : u.getEmail()
                 ));
     }
-
-        private String buildClientCode(final UUID clientId) {
-                String raw = clientId.toString().replace("-", "").toUpperCase();
-                return "CL-" + raw.substring(0, 8);
-        }
 
     /**
      * Builds a compact JSON map of changed scalar fields for the audit log.

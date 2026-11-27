@@ -6,6 +6,7 @@ import {
   ClientPageResponse,
   ClientSearchResult,
   TimelineEvent,
+  CreateClientPayload,
   UpdateClientProfilePayload,
   UpdateClientTagsPayload,
 } from '../models/client.model';
@@ -34,6 +35,11 @@ export class ClientService {
   /** Returns the full detail for a single client. */
   getClient(id: string): Observable<ClientDetail> {
     return this.http.get<ClientDetail>(`${this.base}/${id}`);
+  }
+
+  /** Creates a client directly, bypassing the lead stage. */
+  createClient(payload: CreateClientPayload): Observable<ClientDetail> {
+    return this.http.post<ClientDetail>(this.base, payload);
   }
 
   /** Replaces slice-one profile fields for a single client. */

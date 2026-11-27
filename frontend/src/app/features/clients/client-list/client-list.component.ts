@@ -10,7 +10,8 @@ import {
   TherapistManagementService,
 } from '../../admin/therapists/services/therapist-management.service';
 import { TherapistProfile } from '../../admin/therapists/models/therapist.model';
-import { ClientListItem } from '../models/client.model';
+import { CreateClientDialogComponent } from '../components/create-client-dialog/create-client-dialog.component';
+import { ClientDetail, ClientListItem } from '../models/client.model';
 import { ClientService } from '../services/client.service';
 import { AppIfModeDirective } from '../../../core/mode/app-if-mode.directive';
 import { AppModeService, isSingleTherapistMode } from '../../../core/mode/app-mode.service';
@@ -18,7 +19,10 @@ import { AppModeService, isSingleTherapistMode } from '../../../core/mode/app-mo
 @Component({
   selector: 'app-client-list',
   standalone: true,
-  imports: [CommonModule, FormsModule, TranslocoPipe, Select, TableModule, AppIfModeDirective],
+  imports: [
+    CommonModule, FormsModule, TranslocoPipe, Select, TableModule, AppIfModeDirective,
+    CreateClientDialogComponent,
+  ],
   template: `
     <div class="cl-page">
 
@@ -28,6 +32,9 @@ import { AppModeService, isSingleTherapistMode } from '../../../core/mode/app-mo
           <h1 class="cl-title">{{ 'clients.title' | transloco }}</h1>
           <span class="cl-count" *ngIf="!loading && !loadError">{{ totalElements }}</span>
         </div>
+        <button type="button" class="btn-primary" (click)="showCreate = true">
+          {{ 'clients.list.newClient' | transloco }}
+        </button>
       </header>
 
       <!-- Filter bar -->
@@ -208,6 +215,12 @@ import { AppModeService, isSingleTherapistMode } from '../../../core/mode/app-mo
       </p-table>
 
     </div>
+
+    <app-create-client-dialog
+      *ngIf="showCreate"
+      (created)="onClientCreated($event)"
+      (cancelled)="showCreate = false">
+    </app-create-client-dialog>
   `,
   styles: [`
     /* ─── Layout ────────────────────────────────────────────────────── */
@@ -527,6 +540,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
   tagFilterOptions: { label: string; value: string }[] = [];
 
   loading = false;
+  showCreate = false;
   loadError: string | null = null;
 
   private readonly searchSubject = new Subject<string>();
@@ -545,6 +559,11 @@ export class ClientListComponent implements OnInit, OnDestroy {
     private readonly transloco: TranslocoService,
     private readonly appModeService: AppModeService,
   ) {}
+
+  onClientCreated(client: ClientDetail): void {
+    this.showCreate = false;
+    this.router.navigate(['/clients', client.id]);
+  }
 
   get isSolo(): boolean {
     return isSingleTherapistMode(this.appModeService.mode);

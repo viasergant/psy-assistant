@@ -14,6 +14,9 @@ public class ClientProfileAuditRecorder {
     /** Event type used for structured profile update operations. */
     private static final String EVENT_TYPE = "PROFILE_UPDATED";
 
+    /** Event type used when a client is created directly. */
+    private static final String CREATED_EVENT_TYPE = "CLIENT_CREATED";
+
     /** Logical section name for slice-one profile updates. */
     private static final String SECTION = "PROFILE";
 
@@ -55,6 +58,14 @@ public class ClientProfileAuditRecorder {
         }
 
         auditEntryRepository.save(entry);
+    }
+
+    /**
+     * Records one immutable audit entry noting that a client was created directly.
+     */
+    public void recordCreated(final UUID clientId, final UUID actorUserId, final String actorName) {
+        auditEntryRepository.save(new ClientProfileAuditEntry(
+                clientId, actorUserId, actorName, CREATED_EVENT_TYPE, SECTION, null));
     }
 
     private String safeToString(final Object value) {

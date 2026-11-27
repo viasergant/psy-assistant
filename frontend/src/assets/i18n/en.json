@@ -348,7 +348,8 @@
         "tags": "Tags",
         "created": "Created",
         "actions": "Actions"
-      }
+      },
+      "newClient": "+ New client"
     },
     "packages": {
       "title": "Prepaid Packages",
@@ -393,6 +394,26 @@
     "atRisk": {
       "badge": "At Risk",
       "tooltip": "Client has been flagged as at-risk due to repeated no-shows"
+    },
+    "create": {
+      "title": "New client",
+      "fullName": "Full name",
+      "fullNameRequired": "Full name is required.",
+      "contactMethods": "Contact methods",
+      "contactRequired": "At least one contact method is required.",
+      "contactValue": "Contact value",
+      "contactValuePlaceholder": "email or phone",
+      "primary": "Primary",
+      "removeContact": "Remove contact",
+      "addContact": "+ Add contact method",
+      "notes": "Notes",
+      "therapist": "Therapist",
+      "therapistNone": "Not assigned",
+      "submit": "Create client",
+      "saving": "Creating…",
+      "errorValidation": "Please check the form fields and try again.",
+      "errorTherapist": "The selected therapist is not available.",
+      "errorGeneric": "Could not create the client. Please try again."
     }
   },
   "search": {

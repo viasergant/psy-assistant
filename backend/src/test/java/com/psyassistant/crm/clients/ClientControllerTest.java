@@ -7,6 +7,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -59,6 +60,43 @@ class ClientControllerTest {
 
     @MockitoBean
     private AuditLogService auditLogService;
+
+    private static final String CREATE_BODY =
+            "{\"fullName\":\"Jane Doe\",\"contactMethods\":"
+            + "[{\"type\":\"EMAIL\",\"value\":\"jane@example.com\",\"isPrimary\":true}]}";
+
+    @Test
+    void createClientReturns201ForManageClients() throws Exception {
+        when(clientProfileService.createClient(any(), any(), any())).thenReturn(sampleDto());
+
+        mockMvc.perform(post(BASE)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("MANAGE_CLIENTS"))
+                                .jwt(j -> j.subject(UUID.randomUUID().toString())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CREATE_BODY))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(CLIENT_ID.toString()));
+    }
+
+    @Test
+    void createClientReturns400WhenContactMethodsMissing() throws Exception {
+        mockMvc.perform(post(BASE)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("MANAGE_CLIENTS"))
+                                .jwt(j -> j.subject(UUID.randomUUID().toString())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fullName\":\"Jane Doe\",\"contactMethods\":[]}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void createClientReturns403WithoutManageClients() throws Exception {
+        mockMvc.perform(post(BASE)
+                        .with(jwt().authorities(new SimpleGrantedAuthority("READ_CLIENTS_ALL"))
+                                .jwt(j -> j.subject(UUID.randomUUID().toString())))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CREATE_BODY))
+                .andExpect(status().isForbidden());
+    }
 
     @Test
     void getClientReturns200ForManageClients() throws Exception {

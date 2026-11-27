@@ -348,7 +348,8 @@
         "tags": "Теги",
         "created": "Створено",
         "actions": "Дії"
-      }
+      },
+      "newClient": "+ Новий клієнт"
     },
     "packages": {
       "title": "Передоплачені пакети",
@@ -393,6 +394,26 @@
     "atRisk": {
       "badge": "Під ризиком",
       "tooltip": "Клієнт позначений як ризиковий через повторні пропуски"
+    },
+    "create": {
+      "title": "Новий клієнт",
+      "fullName": "Повне ім’я",
+      "fullNameRequired": "Вкажіть повне ім’я.",
+      "contactMethods": "Контакти",
+      "contactRequired": "Потрібен щонайменше один контакт.",
+      "contactValue": "Контакт",
+      "contactValuePlaceholder": "email або телефон",
+      "primary": "Основний",
+      "removeContact": "Видалити контакт",
+      "addContact": "+ Додати контакт",
+      "notes": "Нотатки",
+      "therapist": "Терапевт",
+      "therapistNone": "Не призначено",
+      "submit": "Створити клієнта",
+      "saving": "Створення…",
+      "errorValidation": "Перевірте поля форми та спробуйте ще раз.",
+      "errorTherapist": "Обраний терапевт недоступний.",
+      "errorGeneric": "Не вдалося створити клієнта. Спробуйте ще раз."
     }
   },
   "search": {

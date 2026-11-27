@@ -63,7 +63,7 @@ Rules of thumb:
 
 - `./scripts/integration-test.sh` — requires a **running backend** and a configured `.env` in `backend/tests/integration/` (copy from `.env.test`; admin credentials = the local seed above).
 - Single test: `./scripts/integration-test.sh -k "test_name"`; single file: pass the filename. `external`-marked tests are skipped by default; `-n auto` for parallelism.
-- When changing backend logic, add/modify the corresponding integration tests and update `docs/test-scenarios.md`.
+- **Integration tests are required.** Every new feature and every change to existing behaviour (new/changed endpoint, validation, permission, tenant scoping, status rule) must come with a new or updated Python integration test in `backend/tests/integration/` (happy path, validation errors, RBAC/401/403, and cross-organization isolation where tenant data is touched), plus the matching scenarios in `docs/test-scenarios.md`. Use the `clinic` / `solo` markers for mode-specific behaviour. A change without them is not done; if one genuinely cannot be added, say why in the PR/CHANGELOG entry.
 
 ## Conventions
 

@@ -90,6 +90,29 @@ def test_unauthenticated_cannot_access_clients(unauthenticated_client):
     assert response.status_code == 401, "Should return 401 without authentication"
 
 
+def test_unauthenticated_cannot_create_client(unauthenticated_client):
+    """Test that creating a client without authentication returns 401."""
+    response = unauthenticated_client.post(
+        "/api/v1/clients",
+        json={"fullName": "Anon", "contactMethods": [{"type": "EMAIL", "value": "a@example.com", "isPrimary": True}]},
+        allow_error=True,
+    )
+
+    assert response.status_code == 401
+
+
+@pytest.mark.clinic
+def test_therapist_cannot_create_client(therapist_client):
+    """A THERAPIST (no MANAGE_CLIENTS) is denied creating clients directly (403)."""
+    response = therapist_client.post(
+        "/api/v1/clients",
+        json={"fullName": "Nope", "contactMethods": [{"type": "EMAIL", "value": "n@example.com", "isPrimary": True}]},
+        allow_error=True,
+    )
+
+    assert response.status_code == 403
+
+
 def test_unauthenticated_cannot_access_sessions(unauthenticated_client):
     """Test that unauthenticated requests to the session list return 401."""
     response = unauthenticated_client.get(

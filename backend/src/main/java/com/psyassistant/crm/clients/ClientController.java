@@ -4,6 +4,7 @@ import com.psyassistant.common.exception.ErrorResponse;
 import com.psyassistant.crm.clients.dto.ClientDetailDto;
 import com.psyassistant.crm.clients.dto.ClientPageResponse;
 import com.psyassistant.crm.clients.dto.ClientSummaryDto;
+import com.psyassistant.crm.clients.dto.CreateClientRequest;
 import com.psyassistant.crm.clients.dto.UpdateClientProfileRequest;
 import com.psyassistant.crm.clients.dto.UpdateClientTagsRequest;
 import com.psyassistant.users.UserManagementService;
@@ -38,8 +39,7 @@ import org.springframework.web.server.ResponseStatusException;
 /**
  * REST endpoints for reading client records.
  *
- * <p>Clients are created exclusively via the lead-to-client conversion workflow.
- * Direct create/update endpoints will be added in a later iteration.
+ * <p>Clients are created either by converting a lead or directly via {@code POST /api/v1/clients}.
  */
 @RestController
 @RequestMapping("/api/v1/clients")
@@ -190,6 +190,32 @@ public class ClientController {
         UUID actorId = UserManagementService.currentPrincipalId();
         String actorName = auth != null ? auth.getName() : null;
         return ResponseEntity.ok(clientProfileService.updateClientProfile(id, request, actorId, actorName));
+    }
+
+    /**
+     * Creates a client directly, bypassing the lead stage.
+     */
+    @Operation(summary = "Create client",
+            description = "Creates a client directly without a lead")
+    @ApiResponses({
+        @ApiResponse(responseCode = "201", description = "Client created",
+            content = @Content(schema = @Schema(implementation = ClientDetailDto.class))),
+        @ApiResponse(responseCode = "400", description = "Validation error",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "403", description = "Access denied",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(responseCode = "422", description = "Assigned therapist not found",
+            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    @PostMapping
+    @PreAuthorize("hasAuthority('MANAGE_CLIENTS')")
+    public ResponseEntity<ClientDetailDto> createClient(
+            @Valid @RequestBody final CreateClientRequest request,
+            final Authentication auth) {
+        UUID actorId = UserManagementService.currentPrincipalId();
+        String actorName = auth != null ? auth.getName() : null;
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(clientProfileService.createClient(request, actorId, actorName));
     }
 
     /**

@@ -6,11 +6,16 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import com.psyassistant.common.tenant.TenantContext;
 import com.psyassistant.crm.clients.audit.ClientProfileAuditRecorder;
 import com.psyassistant.crm.clients.dto.ClientDetailDto;
+import com.psyassistant.crm.clients.dto.CreateClientRequest;
 import com.psyassistant.crm.clients.dto.UpdateClientProfileRequest;
 import com.psyassistant.crm.clients.dto.UpdateClientTagsRequest;
+import com.psyassistant.crm.leads.dto.ContactMethodRequest;
 import com.psyassistant.sessions.repository.SessionRecordRepository;
+import com.psyassistant.therapists.domain.TherapistProfile;
+import com.psyassistant.therapists.repository.TherapistProfileRepository;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import java.util.Optional;
@@ -19,6 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -28,6 +34,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Unit tests for {@link ClientProfileService}.
@@ -50,6 +57,9 @@ class ClientProfileServiceTest {
     @Mock
     private SessionRecordRepository sessionRecordRepository;
 
+    @Mock
+    private TherapistProfileRepository therapistProfileRepository;
+
     private ClientProfileService service;
 
     private final UUID clientId = UUID.randomUUID();
@@ -63,13 +73,15 @@ class ClientProfileServiceTest {
                 auditRecorder,
                 clientPhotoStorage,
                 5_242_880L,
-                sessionRecordRepository
+                sessionRecordRepository,
+                therapistProfileRepository
         );
     }
 
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+        TenantContext.clear();
     }
 
     @Test
@@ -233,6 +245,62 @@ class ClientProfileServiceTest {
                 null,
                 null
         );
+    }
+
+    @Test
+    void createClientBuildsClientInCallersOrgWithoutLead() {
+        UUID orgId = UUID.randomUUID();
+        UUID actorId = UUID.randomUUID();
+        TenantContext.set(orgId);
+        setAuth(actorId, "MANAGE_CLIENTS");
+        when(clientRepository.save(any(Client.class))).thenAnswer(inv -> {
+            Client c = inv.getArgument(0);
+            if (c.getId() == null) {
+                ReflectionTestUtils.setField(c, "id", clientId);
+            }
+            return c;
+        });
+
+        service.createClient(new CreateClientRequest("Jane Doe",
+                List.of(new ContactMethodRequest("EMAIL", "jane@example.com", true)), "note", null),
+                actorId, "actor");
+
+        ArgumentCaptor<Client> captor = ArgumentCaptor.forClass(Client.class);
+        verify(clientRepository, org.mockito.Mockito.times(2)).save(captor.capture());
+        Client saved = captor.getValue();
+        assertThat(saved.getOrgId()).isEqualTo(orgId);
+        assertThat(saved.getOwnerId()).isEqualTo(actorId);
+        assertThat(saved.getSourceLeadId()).isNull();
+        assertThat(saved.getClientCode()).isEqualTo(ClientCodeGenerator.forClientId(clientId));
+        assertThat(saved.getContactMethods()).hasSize(1);
+        verify(auditRecorder).recordCreated(clientId, actorId, "actor");
+    }
+
+    @Test
+    void createClientRejectsTherapistFromAnotherOrg() {
+        TenantContext.set(UUID.randomUUID());
+        setAuth(UUID.randomUUID(), "MANAGE_CLIENTS");
+        TherapistProfile foreign = new TherapistProfile();
+        foreign.setOrgId(UUID.randomUUID());
+        when(therapistProfileRepository.findById(therapistId)).thenReturn(Optional.of(foreign));
+
+        CreateClientRequest request = new CreateClientRequest("Jane Doe",
+                List.of(new ContactMethodRequest("PHONE", "+380501234567", true)), null, therapistId);
+
+        assertThatThrownBy(() -> service.createClient(request, UUID.randomUUID(), "actor"))
+                .isInstanceOf(ResponseStatusException.class);
+        verify(clientRepository, never()).save(any());
+    }
+
+    @Test
+    void createClientWithoutManageClientsIsDenied() {
+        TenantContext.set(UUID.randomUUID());
+        setAuth(UUID.randomUUID(), "READ_CLIENTS_ALL");
+        CreateClientRequest request = new CreateClientRequest("Jane Doe",
+                List.of(new ContactMethodRequest("EMAIL", "j@example.com", true)), null, null);
+
+        assertThatThrownBy(() -> service.createClient(request, UUID.randomUUID(), "actor"))
+                .isInstanceOf(AccessDeniedException.class);
     }
 
     private void setAuth(final UUID subject, final String authority) {

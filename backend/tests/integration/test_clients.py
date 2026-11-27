@@ -260,3 +260,20 @@ def test_create_client_with_unknown_therapist_returns_422(admin_client):
         "assignedTherapistId": "00000000-0000-0000-0000-000000000099",
     }
     admin_client.post("/api/v1/clients", json=payload, expected_status=422)
+
+
+def test_client_list_filters_by_assigned_therapist_user_id(admin_client, client_setup):
+    """The therapistId filter takes the therapist's user id, which is what clients store."""
+    payload = {
+        "fullName": "Filtered Client",
+        "contactMethods": [{"type": "EMAIL", "value": DataFactory.unique_email("filter"), "isPrimary": True}],
+        "assignedTherapistId": client_setup["therapist_id"],
+    }
+    created = admin_client.post("/api/v1/clients", json=payload, expected_status=201).json()
+
+    page = admin_client.get(
+        "/api/v1/clients/list", params={"therapistId": client_setup["therapist_user_id"]}, expected_status=200
+    ).json()
+
+    assert created["id"] in [c["id"] for c in page["content"]]
+    assert all(c["assignedTherapistId"] == client_setup["therapist_user_id"] for c in page["content"])

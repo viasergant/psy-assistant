@@ -17,6 +17,9 @@ public record TherapistProfileAdminDto(
     @JsonProperty("id")
     UUID id,
 
+    @JsonProperty("userId")
+    UUID userId,
+
     @JsonProperty("email")
     String email,
 
@@ -59,6 +62,7 @@ public record TherapistProfileAdminDto(
     public static TherapistProfileAdminDto fromAdmin(TherapistProfile profile) {
         return new TherapistProfileAdminDto(
             profile.getId(),
+            profile.getUserId(),
             profile.getEmail(),
             profile.getName(),
             profile.getPhone(),

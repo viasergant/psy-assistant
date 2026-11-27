@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Fixed (client therapist assignment uses the therapist's user id consistently)
+
+- `clients.assigned_therapist_id` references `users(id)`, but the Clients page filter and name column compared it with therapist profile ids, so filtering by therapist matched nothing and names showed as truncated ids. `TherapistProfileAdminDto` now exposes `userId`; the client list therapist filter and name lookup use it. The client detail page no longer uses `assignedTherapistId` as a profile id to enable booking (it is a user id). Affects `clinic` (the therapist filter is clinic-only); `solo` and `saas` are unaffected. Covered by `test_clients.py` and `test_therapist_profile.py`.
+
 ### Changed (Leads menu item hidden in saas)
 
 - The "Leads" entry is no longer shown in the side navigation in `saas` mode (`NavItem.hiddenInModes` in `core/auth/permissions.config.ts`, applied in `ShellComponent.visibleNav`). Frontend only; `solo` and `clinic` are unchanged. The `/leads` route itself is not blocked. Covered by `shell.component.spec.ts`.

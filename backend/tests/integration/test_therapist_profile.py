@@ -36,6 +36,7 @@ def test_create_therapist_with_account(admin_client, reference_data, created_res
     assert therapist_profile["id"], "Profile should have ID"
     assert therapist_profile["name"] == "Dr. Jane Smith"
     assert therapist_profile["email"] == payload["email"]
+    assert therapist_profile["userId"] == user_details["id"]
     assert therapist_profile["employmentStatus"] == "ACTIVE"
 
     # Validate user details

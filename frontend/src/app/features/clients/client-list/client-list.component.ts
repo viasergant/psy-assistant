@@ -645,7 +645,7 @@ export class ClientListComponent implements OnInit, OnDestroy {
   }
 
   therapistName(id: string): string {
-    return this.therapists.find(t => t.id === id)?.name ?? id.substring(0, 8) + '…';
+    return this.therapists.find(t => t.userId === id)?.name ?? id.substring(0, 8) + '…';
   }
 
   private loadClients(): void {
@@ -692,7 +692,9 @@ export class ClientListComponent implements OnInit, OnDestroy {
         this.therapists = page.content;
         this.therapistFilterOptions = [
           { label: this.transloco.translate('clients.list.therapistAll'), value: '' },
-          ...page.content.map(t => ({ label: t.name, value: t.id })),
+          ...page.content
+            .filter(t => !!t.userId)
+            .map(t => ({ label: t.name, value: t.userId as string })),
         ];
       },
       error: () => { /* non-critical */ },

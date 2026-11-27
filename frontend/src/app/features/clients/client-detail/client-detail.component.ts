@@ -652,7 +652,8 @@ export class ClientDetailComponent implements OnInit, OnDestroy {
     if (this.therapistProfileId) return this.therapistProfileId;
     if (this.soloTherapistProfileId) return this.soloTherapistProfileId;
     if (this.needsTherapistPicker) return this.selectedAdminTherapistId || null;
-    return this.client?.assignedTherapistId || null;
+    // client.assignedTherapistId is a user id, not a therapist profile id, so it cannot be used to book.
+    return null;
   }
 
   get canBook(): boolean {

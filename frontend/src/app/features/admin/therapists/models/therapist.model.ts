@@ -17,6 +17,8 @@ export const PROFILE_COMPLETION_LABELS: Record<ProfileCompletionStatus, string> 
 
 export interface TherapistProfile {
   id: string;
+  /** Linked user account id; this is what a client's `assignedTherapistId` refers to. */
+  userId?: string | null;
   email: string;
   name: string;
   phone?: string;

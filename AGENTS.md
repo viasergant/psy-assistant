@@ -40,6 +40,9 @@ Rules of thumb:
 
 - Local DB: `docker compose up -d` (Postgres 16 on localhost:5432).
 - Run app: `./mvnw spring-boot:run -Dspring-boot.run.profiles=solo,local`
+- Connect to the DB with `psql` (e.g. to inspect data while debugging): host, port, database and user are the `local` profile defaults in `backend/src/main/resources/application-local.yml` — `192.168.10.146:5432`, database `psyassistant_local`, user `psyassistant`; the password is the `spring.datasource.password` value in that file (do not copy it into docs, commits or chat). Pass the password via the environment, not the command line, and run read-only queries unless told otherwise:
+  `PGPASSWORD=<password from application-local.yml> psql -h 192.168.10.146 -U psyassistant -d psyassistant_local -c "SELECT …"`
+  Remember tables are multi-tenant: filter by `org_id` when checking what a given user can see. Deployed (`prod`) databases use `DB_URL` / `DB_USERNAME` / `DB_PASSWORD` from the server environment — never query them without being asked.
 - The `local` profile defaults `DB_URL` to `192.168.10.146:5432/psyassistant_local`. The `prod` profile requires `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` to be set explicitly — it has no defaults and will fail fast at startup if they are missing.
 - Build + unit tests + Checkstyle: `./mvnw verify`; single test: `./mvnw test -Dtest=ClassName`
 - Unit tests run on in-memory H2 with Flyway disabled (`src/test/resources/application.yml`) — no Postgres needed.

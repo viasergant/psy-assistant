@@ -8,6 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Changed (Default language is Ukrainian)
+
+- Visitors who have not chosen a language (login, registration, contacts when signed out) now see Ukrainian instead of English; the browser language is no longer consulted. The default is no longer written to the `pa_locale` cookie, so only an explicit choice or a signed-in user's saved language persists; visitors who already have an `en` cookie keep English. Frontend only; all modes.
+
 ### Fixed (Contacts page lost the navigation)
 
 - The account creation (`/auth/register`) and email confirmation pages also use the public layout (brand panel + Back link). `/contacts` no longer drops the layout. Signed-in users see it inside the app shell with the sidebar; anonymous visitors (from the login page) see it in a new public layout with the same dark brand panel as the login page and a Back link. The brand panel is extracted into a shared `AuthBrandPanelComponent` used by login and the public layout. New `anonymousMatch` route matcher + spec. Frontend only; all modes.

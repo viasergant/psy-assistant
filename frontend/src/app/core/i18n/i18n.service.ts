@@ -7,11 +7,11 @@ import { firstValueFrom } from 'rxjs';
  * i18n service managing locale detection, cookie persistence, and backend synchronization.
  *
  * Locale resolution priority:
- * 1. Cookie (pa_locale)
- * 2. Browser language (navigator.language)
- * 3. Default (en)
+ * 1. Cookie (pa_locale) — set by an explicit choice or by the signed-in user's saved language
+ * 2. Default (uk) — what anonymous visitors (login, registration, contacts) see
  *
- * The service writes the selected locale to a cookie with 1-year expiry.
+ * The browser language is deliberately ignored. The default is not written to the cookie,
+ * so changing it later takes effect for visitors who never picked a language.
  */
 @Injectable({ providedIn: 'root' })
 export class I18nService {
@@ -20,20 +20,18 @@ export class I18nService {
 
   private readonly COOKIE_NAME = 'pa_locale';
   private readonly SUPPORTED_LOCALES = ['en', 'uk'];
-  private readonly DEFAULT_LOCALE = 'en';
+  private readonly DEFAULT_LOCALE = 'uk';
   private readonly COOKIE_MAX_AGE_SECONDS = 31536000; // 1 year
 
   /**
    * Initializes i18n on app startup.
-   * Reads cookie → falls back to browser language → defaults to 'en'.
-   * Sets Transloco active language and writes cookie if not present.
+   * Reads cookie → defaults to Ukrainian ('uk'). Sets Transloco active language.
    *
    * Called from APP_INITIALIZER to ensure locale is set before app renders.
    */
   async initialize(): Promise<void> {
     const detectedLocale = this.detectLocale();
     this.transloco.setActiveLang(detectedLocale);
-    this.writeCookie(detectedLocale);
 
     // Load the translation file asynchronously
     await firstValueFrom(this.transloco.load(detectedLocale));
@@ -98,7 +96,7 @@ export class I18nService {
   }
 
   /**
-   * Detects locale from cookie → browser → default.
+   * Detects locale from cookie → default.
    */
   private detectLocale(): string {
     // 1. Check cookie
@@ -107,13 +105,7 @@ export class I18nService {
       return cookieLocale;
     }
 
-    // 2. Check browser language
-    const browserLang = navigator.language.split('-')[0]; // e.g., 'uk-UA' → 'uk'
-    if (this.SUPPORTED_LOCALES.includes(browserLang)) {
-      return browserLang;
-    }
-
-    // 3. Default
+    // 2. Default
     return this.DEFAULT_LOCALE;
   }
 

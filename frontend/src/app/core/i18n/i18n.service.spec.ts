@@ -43,10 +43,9 @@ describe('I18nService', () => {
       expect(translocoService.load).toHaveBeenCalledWith('uk');
     });
 
-    it('should use browser language when cookie not present', async () => {
-      // Mock navigator.language
+    it('should default to "uk" when cookie not present, ignoring browser language', async () => {
       Object.defineProperty(window.navigator, 'language', {
-        value: 'uk-UA',
+        value: 'en-US',
         configurable: true
       });
       translocoService.getActiveLang.and.returnValue('uk');
@@ -54,18 +53,15 @@ describe('I18nService', () => {
       await service.initialize();
 
       expect(translocoService.setActiveLang).toHaveBeenCalledWith('uk');
+      expect(document.cookie).not.toContain('pa_locale=');
     });
 
-    it('should default to "en" when cookie and browser language unsupported', async () => {
-      Object.defineProperty(window.navigator, 'language', {
-        value: 'fr-FR',
-        configurable: true
-      });
-      translocoService.getActiveLang.and.returnValue('en');
+    it('should ignore an unsupported cookie value and default to "uk"', async () => {
+      document.cookie = 'pa_locale=fr; path=/';
 
       await service.initialize();
 
-      expect(translocoService.setActiveLang).toHaveBeenCalledWith('en');
+      expect(translocoService.setActiveLang).toHaveBeenCalledWith('uk');
     });
   });
 
@@ -79,13 +75,13 @@ describe('I18nService', () => {
       expect(document.cookie).toContain('pa_locale=uk');
     });
 
-    it('should fall back to "en" for unsupported locale', () => {
-      translocoService.getActiveLang.and.returnValue('en');
+    it('should fall back to "uk" for unsupported locale', () => {
+      translocoService.getActiveLang.and.returnValue('uk');
 
       service.setLanguage('fr');
 
-      expect(translocoService.setActiveLang).toHaveBeenCalledWith('en');
-      expect(document.cookie).toContain('pa_locale=en');
+      expect(translocoService.setActiveLang).toHaveBeenCalledWith('uk');
+      expect(document.cookie).toContain('pa_locale=uk');
     });
   });
 

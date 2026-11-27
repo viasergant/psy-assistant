@@ -14,29 +14,35 @@ const MAX_CHANNELS = 10;
     <form class="contacts-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
       <h2>{{ 'globalAdmin.contacts.title' | transloco }}</h2>
 
-      <label for="phone">{{ 'contacts.phone' | transloco }}</label>
-      <input id="phone" type="tel" formControlName="phone" maxlength="32" />
-      @if (form.controls.phone.invalid && form.controls.phone.touched) {
-        <small role="alert">{{ 'globalAdmin.contacts.invalidPhone' | transloco }}</small>
-      }
+      <div class="field" [class.has-error]="form.controls.phone.invalid && form.controls.phone.touched">
+        <label for="phone">{{ 'contacts.phone' | transloco }}</label>
+        <input id="phone" type="tel" formControlName="phone" maxlength="32" />
+        @if (form.controls.phone.invalid && form.controls.phone.touched) {
+          <span class="error-msg" role="alert">{{ 'globalAdmin.contacts.invalidPhone' | transloco }}</span>
+        }
+      </div>
 
-      <label for="email">{{ 'contacts.email' | transloco }}</label>
-      <input id="email" type="email" formControlName="email" maxlength="254" />
-      @if (form.controls.email.invalid && form.controls.email.touched) {
-        <small role="alert">{{ 'globalAdmin.contacts.invalidEmail' | transloco }}</small>
-      }
+      <div class="field" [class.has-error]="form.controls.email.invalid && form.controls.email.touched">
+        <label for="email">{{ 'contacts.email' | transloco }}</label>
+        <input id="email" type="email" formControlName="email" maxlength="254" />
+        @if (form.controls.email.invalid && form.controls.email.touched) {
+          <span class="error-msg" role="alert">{{ 'globalAdmin.contacts.invalidEmail' | transloco }}</span>
+        }
+      </div>
 
-      <label for="telegram">{{ 'globalAdmin.contacts.telegramLabel' | transloco }}</label>
-      <textarea id="telegram" rows="4" formControlName="telegram"></textarea>
-      <small>{{ 'globalAdmin.contacts.telegramHint' | transloco }}</small>
-      @if (form.controls.telegram.invalid && form.controls.telegram.touched) {
-        <small role="alert">{{ 'globalAdmin.contacts.invalidTelegram' | transloco }}</small>
-      }
+      <div class="field" [class.has-error]="form.controls.telegram.invalid && form.controls.telegram.touched">
+        <label for="telegram">{{ 'globalAdmin.contacts.telegramLabel' | transloco }}</label>
+        <textarea id="telegram" rows="4" formControlName="telegram"></textarea>
+        <span class="field-hint">{{ 'globalAdmin.contacts.telegramHint' | transloco }}</span>
+        @if (form.controls.telegram.invalid && form.controls.telegram.touched) {
+          <span class="error-msg" role="alert">{{ 'globalAdmin.contacts.invalidTelegram' | transloco }}</span>
+        }
+      </div>
 
       @if (status() === 'saved') {
         <p role="status">{{ 'globalAdmin.contacts.saved' | transloco }}</p>
       } @else if (status() === 'error') {
-        <p role="alert">{{ 'globalAdmin.contacts.saveError' | transloco }}</p>
+        <p class="error-msg" role="alert">{{ 'globalAdmin.contacts.saveError' | transloco }}</p>
       }
 
       <button type="submit" class="btn-primary" [disabled]="saving()">
@@ -45,7 +51,9 @@ const MAX_CHANNELS = 10;
     </form>
   `,
   styles: [`
-    .contacts-form { display: grid; gap: 0.5rem; max-width: 36rem; padding: 1.5rem 2rem; }
+    .contacts-form { max-width: 36rem; padding: 1.5rem 2rem; }
+    .contacts-form h2 { margin: 0 0 var(--spacing-lg); }
+    .contacts-form button[type='submit'] { align-self: flex-start; }
   `]
 })
 export class GlobalContactsComponent implements OnInit {

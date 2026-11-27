@@ -18,22 +18,12 @@ import { TranslocoModule } from '@jsverse/transloco';
 
       <nav class="ga-tabs" role="tablist">
         <a
-          routerLink="/global-admin/risk-flag-types"
+          routerLink="/global-admin/users"
           routerLinkActive="active"
           class="tab"
           role="tab"
           [attr.aria-selected]="rla1.isActive"
           #rla1="routerLinkActive"
-        >
-          {{ 'globalAdmin.tabs.riskFlagTypes' | transloco }}
-        </a>
-        <a
-          routerLink="/global-admin/users"
-          routerLinkActive="active"
-          class="tab"
-          role="tab"
-          [attr.aria-selected]="rla2.isActive"
-          #rla2="routerLinkActive"
         >
           {{ 'globalAdmin.tabs.users' | transloco }}
         </a>
@@ -42,10 +32,20 @@ import { TranslocoModule } from '@jsverse/transloco';
           routerLinkActive="active"
           class="tab"
           role="tab"
+          [attr.aria-selected]="rla2.isActive"
+          #rla2="routerLinkActive"
+        >
+          {{ 'globalAdmin.tabs.contacts' | transloco }}
+        </a>
+        <a
+          routerLink="/global-admin/risk-flag-types"
+          routerLinkActive="active"
+          class="tab"
+          role="tab"
           [attr.aria-selected]="rla3.isActive"
           #rla3="routerLinkActive"
         >
-          {{ 'globalAdmin.tabs.contacts' | transloco }}
+          {{ 'globalAdmin.tabs.riskFlagTypes' | transloco }}
         </a>
       </nav>
 

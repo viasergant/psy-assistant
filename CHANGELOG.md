@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Changed (Global Admin tab order)
+
+- Global Admin Settings tabs are now Users, Contacts, Risk Flag Types (Risk Flag Types last); `/global-admin` opens on Users. Frontend only; affects the `saas` mode (GLOBAL_ADMIN) UI.
+- Global Admin Contacts form now uses the shared `.field` / `.field-hint` / `.error-msg` form styles (consistent inputs, spacing, focus and error states). Frontend only; no behaviour change.
+
 ### Changed (AGENTS.md — deployment modes documented)
 
 - `AGENTS.md` now describes all three deployment modes (`solo`, `clinic`, `saas`): purpose, organizations/users, bootstrap flow, mode-gated features, `GLOBAL_ADMIN` role, plus rules for `@Profile` backend beans and frontend `modeGuard` / `*appIfMode`. Documentation only, no behaviour change.

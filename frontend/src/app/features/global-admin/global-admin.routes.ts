@@ -8,7 +8,7 @@ export default [
     children: [
       {
         path: '',
-        redirectTo: 'risk-flag-types',
+        redirectTo: 'users',
         pathMatch: 'full'
       },
       {

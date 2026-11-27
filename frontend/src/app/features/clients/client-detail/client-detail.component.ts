@@ -34,7 +34,7 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
   imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, TranslocoModule, ClientTimelineComponent, AppointmentBookingDialogComponent, CarePlanListComponent, ClientPackagesComponent, ClientTelegramComponent, RiskFlagsPanelComponent, Select, Tabs, TabList, Tab, TabPanels, TabPanel],
   template: `
     <div class="page">
-      <a class="back-link" routerLink="/leads">&larr; {{ 'clients.detail.backToLeads' | transloco }}</a>
+      <a class="back-link" routerLink="/clients">&larr; {{ 'clients.detail.backToClients' | transloco }}</a>
 
       <div *ngIf="loading" class="state-msg" aria-live="polite">Loading client…</div>
 

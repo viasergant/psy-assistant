@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Fixed (missing timeline label for client creation)
+
+- Client detail "Back" link now goes to `/clients` (was `/leads`; key `clients.detail.backToClients`).
+- Added `timeline.eventSubtype.CLIENT_CREATED` to `en.json` and `uk.json`. Frontend-only; affects all modes.
+
 ### Fixed (client therapist assignment uses the therapist's user id consistently)
 
 - `clients.assigned_therapist_id` references `users(id)`, but the Clients page filter and name column compared it with therapist profile ids, so filtering by therapist matched nothing and names showed as truncated ids. `TherapistProfileAdminDto` now exposes `userId`; the client list therapist filter and name lookup use it. The client detail page no longer uses `assignedTherapistId` as a profile id to enable booking (it is a user id). Affects `clinic` (the therapist filter is clinic-only); `solo` and `saas` are unaffected. Covered by `test_clients.py` and `test_therapist_profile.py`.

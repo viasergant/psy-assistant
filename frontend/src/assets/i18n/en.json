@@ -241,7 +241,7 @@
     "title": "Clients",
     "detail": {
       "badge": "Client",
-      "backToLeads": "Back to leads",
+      "backToClients": "Back to clients",
       "tabs": {
         "contact": "Contact info",
         "tags": "Tags",
@@ -456,7 +456,8 @@
       "attendance.no_show": "No Show",
       "attendance.late_cancellation": "Late Cancellation",
       "attendance.cancelled": "Cancelled",
-      "PROFILE_UPDATED": "Profile updated"
+      "PROFILE_UPDATED": "Profile updated",
+      "CLIENT_CREATED": "Client created"
     },
     "by": "by",
     "empty": "No activity yet",

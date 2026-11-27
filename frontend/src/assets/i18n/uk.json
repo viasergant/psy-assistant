@@ -241,7 +241,7 @@
     "title": "Клієнти",
     "detail": {
       "badge": "Клієнт",
-      "backToLeads": "Назад до лідів",
+      "backToClients": "Назад до клієнтів",
       "tabs": {
         "contact": "Контактна інформація",
         "tags": "Теги",
@@ -456,7 +456,8 @@
       "attendance.no_show": "Не з'явився",
       "attendance.late_cancellation": "Пізнє скасування",
       "attendance.cancelled": "Скасовано",
-      "PROFILE_UPDATED": "Профіль змінено"
+      "PROFILE_UPDATED": "Профіль змінено",
+      "CLIENT_CREATED": "Клієнта створено"
     },
     "by": "від",
     "empty": "Поки немає активності",

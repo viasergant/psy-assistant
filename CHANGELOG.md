@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Fixed (reload logs the user out over plain http on a LAN IP)
+
+- Refresh-token cookie `Secure` flag is now configurable via `app.security.refresh-cookie.secure`
+  (default `true`; `local` profile defaults to `false`, override with `REFRESH_COOKIE_SECURE`).
+  Browsers drop `Secure` cookies on `http://<non-localhost>`, so the silent refresh on page reload failed.
+  Affects all modes (solo, clinic, saas). Prod stays `Secure` unless explicitly overridden.
+
 ### Fixed (missing timeline label for client creation)
 
 - Client detail "Back" link now goes to `/clients` (was `/leads`; key `clients.detail.backToClients`).

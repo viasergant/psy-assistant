@@ -20,6 +20,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
@@ -41,6 +42,10 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private static final String REFRESH_TOKEN_COOKIE = "refreshToken";
+
+    /** Set to false only for plain-http access (e.g. LAN IP); browsers drop Secure cookies there. */
+    @Value("${app.security.refresh-cookie.secure:true}")
+    private boolean refreshCookieSecure;
 
     private final AuthService authService;
     private final PasswordResetService passwordResetService;
@@ -174,7 +179,7 @@ public class AuthController {
     private void setRefreshCookie(final HttpServletResponse response, final AuthResult result) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE, result.rawRefreshToken())
                 .httpOnly(true)
-                .secure(true)
+                .secure(refreshCookieSecure)
                 .sameSite("Strict")
                 .path("/api/v1/auth")
                 .maxAge(result.refreshTtl())
@@ -185,7 +190,7 @@ public class AuthController {
     private void clearRefreshCookie(final HttpServletResponse response) {
         ResponseCookie cookie = ResponseCookie.from(REFRESH_TOKEN_COOKIE, "")
                 .httpOnly(true)
-                .secure(true)
+                .secure(refreshCookieSecure)
                 .sameSite("Strict")
                 .path("/api/v1/auth")
                 .maxAge(0)

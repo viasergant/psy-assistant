@@ -751,7 +751,8 @@
         "characters": "символів",
         "updateButton": "Оновити прийом",
         "updatingInProgress": "Оновлення...",
-        "riskFlagsLabel": "Прапорці ризику"
+        "riskFlagsLabel": "Прапорці ризику",
+        "cancelledViaActionOnly": "Скасовано (скористайтесь дією «Скасувати»)"
       },
       "cancellationType": {
         "clientInitiated": "Ініційовано клієнтом",
@@ -768,6 +769,7 @@
       "actions": {
         "edit": "Редагувати",
         "reschedule": "Перенести",
+        "startSession": "Розпочати сесію",
         "cancel": "Скасувати"
       },
       "validation": {

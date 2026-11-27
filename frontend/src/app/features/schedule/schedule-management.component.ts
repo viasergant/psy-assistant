@@ -27,7 +27,7 @@ import {
   isSystemAdmin,
   canEditSchedule
 } from './guards/schedule.guard';
-import { ScheduleSummary, Leave, Appointment, CreateRecurringSeriesResponse } from './models/schedule.model';
+import { ScheduleSummary, Leave, Appointment, AppointmentStatus, CreateRecurringSeriesResponse } from './models/schedule.model';
 import { TherapistProfile } from '../admin/therapists/models/therapist.model';
 import { CalendarWeekViewResponse, CalendarAppointmentBlock, CalendarViewMode } from './models/calendar.model';
 
@@ -174,6 +174,17 @@ interface ClientOption {
                 <path d="M11.333 2A2.121 2.121 0 0 1 14 4.667L5.333 13.333H2v-3.333L10.667 1.333a.5.5 0 0 1 .666.667z" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               <span>{{ 'schedule.appointment.actions.edit' | transloco }}</span>
+            </button>
+            <button
+              *ngIf="canStartSession()"
+              type="button"
+              class="menu-item"
+              (click)="onStartSessionMenuAction()"
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M4 2.5v11l9-5.5z" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>{{ 'schedule.appointment.actions.startSession' | transloco }}</span>
             </button>
             <button type="button" class="menu-item" (click)="onRescheduleMenuAction()">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
@@ -678,6 +689,30 @@ export class ScheduleManagementComponent implements OnInit, OnDestroy {
 
   onRescheduleMenuAction(): void {
     this.fetchAndOpenDialog('reschedule');
+  }
+
+  canStartSession(): boolean {
+    const status = this.pendingMenuAppointment?.status;
+    return status === AppointmentStatus.SCHEDULED || status === AppointmentStatus.CONFIRMED;
+  }
+
+  onStartSessionMenuAction(): void {
+    const appointment = this.pendingMenuAppointment;
+    if (!appointment || !this.canStartSession()) return;
+    this.appointmentActionLoading = true;
+    this.appointmentApiService
+      .updateAppointmentStatus(appointment.id, { status: AppointmentStatus.IN_PROGRESS })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.closeAppointmentMenu();
+          this.loadCalendarData();
+        },
+        error: err => {
+          console.error('Failed to start session:', err);
+          this.closeAppointmentMenu();
+        }
+      });
   }
 
   onCancelMenuAction(): void {

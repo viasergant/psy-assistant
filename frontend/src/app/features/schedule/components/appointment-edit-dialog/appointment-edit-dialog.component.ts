@@ -387,32 +387,32 @@ export class AppointmentEditDialogComponent implements OnInit {
     this.statusOptions = [
       {
         value: AppointmentStatus.SCHEDULED,
-        label: 'Scheduled',
+        label: this.transloco.translate('schedule.calendar.status.SCHEDULED'),
         disabled: false
       },
       {
         value: AppointmentStatus.CONFIRMED,
-        label: 'Confirmed',
+        label: this.transloco.translate('schedule.calendar.status.CONFIRMED'),
         disabled: false
       },
       {
         value: AppointmentStatus.IN_PROGRESS,
-        label: 'In Progress',
+        label: this.transloco.translate('schedule.calendar.status.IN_PROGRESS'),
         disabled: false
       },
       {
         value: AppointmentStatus.COMPLETED,
-        label: 'Completed',
+        label: this.transloco.translate('schedule.calendar.status.COMPLETED'),
         disabled: false
       },
       {
         value: AppointmentStatus.NO_SHOW,
-        label: 'No Show',
+        label: this.transloco.translate('schedule.calendar.status.NO_SHOW'),
         disabled: false
       },
       {
         value: AppointmentStatus.CANCELLED,
-        label: 'Cancelled (use Cancel action)',
+        label: this.transloco.translate('schedule.appointment.edit.cancelledViaActionOnly'),
         disabled: true // Cannot set to cancelled via this dialog
       }
     ];

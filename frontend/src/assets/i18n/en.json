@@ -751,7 +751,8 @@
         "characters": "characters",
         "updateButton": "Update Appointment",
         "updatingInProgress": "Updating...",
-        "riskFlagsLabel": "Risk Flags"
+        "riskFlagsLabel": "Risk Flags",
+        "cancelledViaActionOnly": "Cancelled (use Cancel action)"
       },
       "cancellationType": {
         "clientInitiated": "Client Initiated",
@@ -768,6 +769,7 @@
       "actions": {
         "edit": "Edit",
         "reschedule": "Reschedule",
+        "startSession": "Start session",
         "cancel": "Cancel"
       },
       "validation": {

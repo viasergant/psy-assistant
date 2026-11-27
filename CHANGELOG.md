@@ -11,6 +11,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Fixed (missing timeline label for client creation)
 
 - Client detail "Back" link now goes to `/clients` (was `/leads`; key `clients.detail.backToClients`).
+- Appointment edit dialog status options are translated (reuse `schedule.calendar.status.*`; new `schedule.appointment.edit.cancelledViaActionOnly`).
+- Schedule page appointment menu: new "Start session" item moves a SCHEDULED/CONFIRMED appointment to IN_PROGRESS. Frontend-only; all modes.
 - Added `timeline.eventSubtype.CLIENT_CREATED` to `en.json` and `uk.json`. Frontend-only; affects all modes.
 
 ### Fixed (client therapist assignment uses the therapist's user id consistently)

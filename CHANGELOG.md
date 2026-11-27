@@ -8,6 +8,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased] — 2026-11-27
 
+### Changed (client profile follows the shared site styles)
+
+- The client profile page now uses the shared `.field`, `.btn-secondary` and `.field-checkbox` classes and design tokens instead of its own copies and hard-coded colours. Added a shared, token-themed PrimeNG tabs style (`frontend/src/styles/components/_tabs.scss`, documented in the styles README). `AGENTS.md` now states that screens must follow the common site styles. Frontend only; affects `solo`, `clinic` and `saas` alike.
+
+### Changed (client profile split into tabs)
+
+- The client profile page now has four tabs: **Contact info** (profile form, referral link), **Tags**, **Activity** (notes, pre-conversion history, timeline, care plans, packages) and **Telegram**. The risk-flags panel stays above the tabs so it is always visible. Edit/Save in the toolbar still covers the whole profile form, including notes. Frontend only; affects `solo`, `clinic` and `saas` alike. Covered by `client-detail.component.spec.ts`.
+
+### Added (Advanced mode on the client profile)
+
+- The client profile has an "Advanced mode" checkbox in the top-right corner. Unchecked (default), it hides Preferred name, Pronouns, Secondary phone, the address fields and the Photo section; a field that already holds a value stays visible. The choice is remembered in the browser (`localStorage`). Frontend only; affects `solo`, `clinic` and `saas` alike. Covered by `client-detail.component.spec.ts`.
+
 ### Fixed (lead marked CONVERTED without a client)
 
 - The lead edit dialog's "Move to status" dropdown offered `CONVERTED`, and `PATCH /api/v1/leads/{id}/status` accepted it, so a lead could become `CONVERTED` with no client record (missing from the client list). `CONVERTED` is now reachable only through `POST /leads/{id}/convert`; the status endpoint returns 422 for it and the dropdown no longer lists it. Affects `solo`, `clinic` and `saas`. Leads already stuck in this state need a data repair. `LeadServiceTest` covers the rejection.

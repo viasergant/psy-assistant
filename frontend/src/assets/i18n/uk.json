@@ -242,6 +242,13 @@
     "detail": {
       "badge": "Клієнт",
       "backToLeads": "Назад до лідів",
+      "tabs": {
+        "contact": "Контактна інформація",
+        "tags": "Теги",
+        "activity": "Активність",
+        "telegram": "Telegram"
+      },
+      "advancedMode": "Розширений режим",
       "editProfile": "Редагувати профіль",
       "bookAppointment": "Записати на прийом",
       "selectTherapist": "Оберіть терапевта",

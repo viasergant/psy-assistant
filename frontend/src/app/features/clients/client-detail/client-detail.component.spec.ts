@@ -1,6 +1,9 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
-import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@jsverse/transloco';
+import { NEVER, of } from 'rxjs';
 import { ClientDetailComponent } from './client-detail.component';
 import { ClientService } from '../services/client.service';
 import { ClientDetail } from '../models/client.model';
@@ -65,9 +68,11 @@ describe('ClientDetailComponent', () => {
       'updateClient',
       'updateTags',
       'uploadPhoto',
-      'getPhoto'
+      'getPhoto',
+      'getTimeline'
     ]);
     clientServiceSpy.getClient.and.returnValue(of(baseClient));
+    clientServiceSpy.getTimeline.and.returnValue(NEVER);
     clientServiceSpy.updateClient.and.callFake((_id, payload) =>
       of({ ...baseClient, fullName: payload.fullName, version: 4 })
     );
@@ -83,8 +88,13 @@ describe('ClientDetailComponent', () => {
     revokeObjectUrlSpy = spyOn(URL, 'revokeObjectURL').and.stub();
 
     await TestBed.configureTestingModule({
-      imports: [ClientDetailComponent],
+      imports: [
+        ClientDetailComponent,
+        TranslocoTestingModule.forRoot({ langs: { en: {} }, translocoConfig: { availableLangs: ['en'], defaultLang: 'en' } })
+      ],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: ClientService, useValue: clientServiceSpy },
         {
           provide: ActivatedRoute,
@@ -178,5 +188,73 @@ describe('ClientDetailComponent', () => {
     component.ngOnDestroy();
 
     expect(revokeObjectUrlSpy).toHaveBeenCalledWith('blob:test-photo');
+  });
+
+  describe('advanced mode', () => {
+    const q = (sel: string) => fixture.nativeElement.querySelector(sel);
+    const hasInput = (name: string) => !!q(`[formcontrolname="${name}"]`);
+    const toggle = () => q('.advanced-toggle input') as HTMLInputElement;
+    const hiddenControls = ['preferredName', 'pronouns', 'secondaryPhone', 'addressLine1', 'addressLine2',
+      'city', 'region', 'postalCode', 'country'];
+
+    it('hides rarely used fields and the photo section by default', () => {
+      expect(component.advancedMode).toBeFalse();
+      hiddenControls.forEach(name => expect(hasInput(name)).withContext(name).toBeFalse());
+      expect(q('.photo-block')).toBeNull();
+      expect(hasInput('email')).toBeTrue();
+    });
+
+    it('shows them and persists the choice when ticked', () => {
+      toggle().click();
+      fixture.detectChanges();
+
+      hiddenControls.forEach(name => expect(hasInput(name)).withContext(name).toBeTrue());
+      expect(q('.photo-block')).not.toBeNull();
+      expect(localStorage.getItem('clientProfile.advancedMode')).toBe('true');
+    });
+
+    it('still shows a hidden field that already holds data', () => {
+      component.client = { ...baseClient, secondaryPhone: '+380501112233', photoUrl: '/p' };
+      fixture.detectChanges();
+
+      expect(hasInput('secondaryPhone')).toBeTrue();
+      expect(hasInput('pronouns')).toBeFalse();
+      expect(q('.photo-block')).not.toBeNull();
+    });
+
+    it('starts in advanced mode when it was stored', () => {
+      localStorage.setItem('clientProfile.advancedMode', 'true');
+      const stored = TestBed.createComponent(ClientDetailComponent);
+      expect(stored.componentInstance.advancedMode).toBeTrue();
+    });
+  });
+
+  describe('tabs', () => {
+    const panel = (value: string) =>
+      fixture.nativeElement.querySelector(`p-tabpanel[value="${value}"]`) as HTMLElement;
+
+    it('renders the four tabs with contact info active by default', () => {
+      const tabs = Array.from(fixture.nativeElement.querySelectorAll('p-tab')) as HTMLElement[];
+
+      expect(tabs.map(t => t.getAttribute('value'))).toEqual(['contact', 'tags', 'activity', 'telegram']);
+      expect(component.activeTab).toBe('contact');
+    });
+
+    it('puts each section in the expected tab', () => {
+      expect(panel('contact').querySelector('[formcontrolname="email"]')).not.toBeNull();
+      expect(panel('contact').querySelector('app-client-timeline')).toBeNull();
+      expect(panel('tags').querySelector('.tags-wrap, .muted')).not.toBeNull();
+      expect(panel('activity').querySelector('[formcontrolname="notes"]')).not.toBeNull();
+      expect(panel('activity').querySelector('app-client-timeline')).not.toBeNull();
+      expect(panel('activity').querySelector('app-care-plan-list')).not.toBeNull();
+      expect(panel('telegram').querySelector('app-client-telegram')).not.toBeNull();
+    });
+
+    it('keeps risk flags above the tabs', () => {
+      const risk = fixture.nativeElement.querySelector('app-risk-flags-panel') as HTMLElement;
+
+      expect(risk).not.toBeNull();
+      expect(risk.closest('p-tabs')).toBeNull();
+    });
   });
 });

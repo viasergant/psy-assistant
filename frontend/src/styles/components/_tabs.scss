@@ -1,0 +1,29 @@
+// ── Tabs ─────────────────────────────────────────────────────────────────────
+// Token-themes PrimeNG <p-tabs> to the site palette (PrimeNG v20 is token-themed only).
+
+.p-tabs {
+  --p-tabs-tablist-background: transparent;
+  --p-tabs-tablist-border-color: var(--color-border);
+  --p-tabs-tab-background: transparent;
+  --p-tabs-tab-hover-background: transparent;
+  --p-tabs-tab-active-background: transparent;
+  --p-tabs-tab-color: var(--color-text-secondary);
+  --p-tabs-tab-hover-color: var(--color-text-primary);
+  --p-tabs-tab-active-color: var(--color-accent);
+  --p-tabs-tab-border-color: var(--color-border);
+  --p-tabs-tab-hover-border-color: var(--color-border);
+  --p-tabs-tab-active-border-color: var(--color-accent);
+  --p-tabs-active-bar-background: var(--color-accent);
+  --p-tabs-tabpanel-background: transparent;
+  --p-tabs-tabpanel-color: var(--color-text-primary);
+
+  .p-tab {
+    font-family: var(--font-family);
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+
+  .p-tabpanels {
+    padding: var(--spacing-lg) 0 0;
+  }
+}

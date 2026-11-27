@@ -99,6 +99,21 @@ This module provides:
 <span class="badge badge-primary badge-pill">Featured</span>
 ```
 
+### Using Tabs
+
+PrimeNG `<p-tabs>` is themed globally (`components/_tabs.scss`) with the accent colour and border tokens;
+use it as-is, without component-specific tab CSS.
+
+```html
+<p-tabs [(value)]="activeTab">
+  <p-tablist><p-tab value="a">First</p-tab><p-tab value="b">Second</p-tab></p-tablist>
+  <p-tabpanels>
+    <p-tabpanel value="a">…</p-tabpanel>
+    <p-tabpanel value="b">…</p-tabpanel>
+  </p-tabpanels>
+</p-tabs>
+```
+
 ### Using Table Styles
 
 ```html

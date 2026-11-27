@@ -242,6 +242,13 @@
     "detail": {
       "badge": "Client",
       "backToLeads": "Back to leads",
+      "tabs": {
+        "contact": "Contact info",
+        "tags": "Tags",
+        "activity": "Activity",
+        "telegram": "Telegram"
+      },
+      "advancedMode": "Advanced mode",
       "editProfile": "Edit profile",
       "bookAppointment": "Book appointment",
       "selectTherapist": "Select therapist",

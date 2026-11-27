@@ -54,7 +54,7 @@ Rules of thumb:
 - Node 22 (`nvm use`), then `npm install`, `npm start` → http://localhost:4200. The dev server proxies `/api` to localhost:8080 (`proxy.conf.json`) — the backend must be running for API calls.
 - `npm run lint` · `npm test` (Karma; requires a local Chrome) · production build: `ng build --configuration production` → `dist/frontend/browser/`.
 - i18n: never hardcode user-facing strings — use Transloco keys in `src/assets/i18n/*.json` and run `npm run validate:i18n` (4 checks) before committing.
-- UI: reuse shared classes and design tokens from `frontend/src/styles/` (see its README) instead of component-specific CSS. PrimeNG v20 is token-themed only (Aura preset); legacy theme CSS imports are forbidden.
+- UI: **every new or changed screen must follow the common site styles.** Reuse shared classes and design tokens from `frontend/src/styles/` (see its README) instead of component-specific CSS: `.field` (`div.field > label` + control), `.btn-primary` / `.btn-secondary` / `.btn-danger`, `.badge`, `.field-checkbox`, tables, dialogs, and `var(--color-*)`, `var(--spacing-*)`, `var(--radius-*)` tokens — no hard-coded hex colours or px spacing for things a token covers. If a pattern is missing (e.g. tabs), add it to `frontend/src/styles/components/` and document it in the styles README rather than styling it inside one component. PrimeNG v20 is token-themed only (Aura preset); legacy theme CSS imports are forbidden.
 
 ## Integration tests (Python, run from repo root)
 

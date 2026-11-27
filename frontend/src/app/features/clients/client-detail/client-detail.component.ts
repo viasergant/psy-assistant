@@ -4,6 +4,7 @@ import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } 
 import { ActivatedRoute, RouterModule } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { Select } from 'primeng/select';
+import { Tab, TabList, TabPanel, TabPanels, Tabs } from 'primeng/tabs';
 import {
   ClientDetail,
   UpdateClientProfilePayload,
@@ -30,7 +31,7 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
 @Component({
   selector: 'app-client-detail',
   standalone: true,
-  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, TranslocoModule, ClientTimelineComponent, AppointmentBookingDialogComponent, CarePlanListComponent, ClientPackagesComponent, ClientTelegramComponent, RiskFlagsPanelComponent, Select],
+  imports: [CommonModule, RouterModule, ReactiveFormsModule, FormsModule, TranslocoModule, ClientTimelineComponent, AppointmentBookingDialogComponent, CarePlanListComponent, ClientPackagesComponent, ClientTelegramComponent, RiskFlagsPanelComponent, Select, Tabs, TabList, Tab, TabPanels, TabPanel],
   template: `
     <div class="page">
       <a class="back-link" routerLink="/leads">&larr; {{ 'clients.detail.backToLeads' | transloco }}</a>
@@ -51,6 +52,10 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
               {{ 'clients.atRisk.badge' | transloco }}
             </span>
           </div>
+          <label class="advanced-toggle field-checkbox">
+            <input type="checkbox" [checked]="advancedMode" (change)="onAdvancedModeChange($event)" />
+            {{ 'clients.detail.advancedMode' | transloco }}
+          </label>
         </header>
 
         <div class="toolbar">
@@ -67,7 +72,7 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
             </ng-container>
             <button *ngIf="canBook"
                     type="button"
-                    class="btn-ghost"
+                    class="btn-secondary"
                     (click)="openBookingDialog()">
               {{ 'clients.detail.bookAppointment' | transloco }}
             </button>
@@ -80,7 +85,7 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
           </div>
 
           <div *ngIf="editing" class="edit-actions">
-            <button type="button" class="btn-ghost" (click)="cancelEdit()">{{ 'clients.detail.cancel' | transloco }}</button>
+            <button type="button" class="btn-secondary" (click)="cancelEdit()">{{ 'clients.detail.cancel' | transloco }}</button>
             <button type="button" class="btn-primary" [disabled]="saving || profileForm.invalid"
                     (click)="save()">
               {{ saving ? ('clients.detail.saving' | transloco) : ('clients.detail.saveChanges' | transloco) }}
@@ -90,270 +95,6 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
 
         <div *ngIf="saveError" class="alert-error" role="alert">{{ saveError }}</div>
 
-        <form [formGroup]="profileForm" class="profile-form">
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.basicInfo' | transloco }}</h2>
-
-            <div class="grid two">
-              <label class="field">
-                <span>{{ 'clients.detail.fields.fullName' | transloco }}</span>
-                <input type="text" formControlName="fullName" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.preferredName' | transloco }}</span>
-                <input type="text" formControlName="preferredName" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.dateOfBirth' | transloco }}</span>
-                <input type="date" formControlName="dateOfBirth" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.pronouns' | transloco }}</span>
-                <input type="text" formControlName="pronouns" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.gender' | transloco }}</span>
-                <input type="text" formControlName="sexOrGender" [readonly]="!editing" />
-              </label>
-            </div>
-          </section>
-
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.contactDetails' | transloco }}</h2>
-
-            <div class="grid two">
-              <label class="field">
-                <span>{{ 'clients.detail.fields.email' | transloco }}</span>
-                <input type="email" formControlName="email" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.phone' | transloco }}</span>
-                <input type="text" formControlName="phone" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.secondaryPhone' | transloco }}</span>
-                <input type="text" formControlName="secondaryPhone" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.addressLine1' | transloco }}</span>
-                <input type="text" formControlName="addressLine1" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.addressLine2' | transloco }}</span>
-                <input type="text" formControlName="addressLine2" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.city' | transloco }}</span>
-                <input type="text" formControlName="city" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.region' | transloco }}</span>
-                <input type="text" formControlName="region" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.postalCode' | transloco }}</span>
-                <input type="text" formControlName="postalCode" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.country' | transloco }}</span>
-                <input type="text" formControlName="country" [readonly]="!editing" />
-              </label>
-            </div>
-          </section>
-
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.referral' | transloco }}</h2>
-
-            <div class="grid two">
-              <label class="field">
-                <span>{{ 'clients.detail.fields.referralSource' | transloco }}</span>
-                <input type="text" formControlName="referralSource" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.referralContact' | transloco }}</span>
-                <input type="text" formControlName="referralContactName" [readonly]="!editing" />
-              </label>
-            </div>
-
-            <label class="field">
-              <span>{{ 'clients.detail.fields.referralNotes' | transloco }}</span>
-              <textarea rows="3" formControlName="referralNotes" [readonly]="!editing"></textarea>
-            </label>
-          </section>
-
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.emergencyContact' | transloco }}</h2>
-
-            <div class="grid two">
-              <label class="field">
-                <span>{{ 'clients.detail.fields.emergencyName' | transloco }}</span>
-                <input type="text" formControlName="emergencyContactName" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.emergencyRelationship' | transloco }}</span>
-                <input type="text" formControlName="emergencyContactRelationship" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.emergencyPhone' | transloco }}</span>
-                <input type="text" formControlName="emergencyContactPhone" [readonly]="!editing" />
-              </label>
-
-              <label class="field">
-                <span>{{ 'clients.detail.fields.emergencyEmail' | transloco }}</span>
-                <input type="email" formControlName="emergencyContactEmail" [readonly]="!editing" />
-              </label>
-            </div>
-          </section>
-
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.commPrefs' | transloco }}</h2>
-
-            <div class="grid two">
-              <label class="field">
-                <span>{{ 'clients.detail.fields.preferredMethod' | transloco }}</span>
-                <input type="text" formControlName="preferredCommunicationMethod"
-                       [readonly]="!editing" />
-              </label>
-
-              <label class="toggle">
-                <input type="checkbox" formControlName="allowPhone" [disabled]="!editing" />
-                <span>{{ 'clients.detail.fields.allowPhone' | transloco }}</span>
-              </label>
-
-              <label class="toggle">
-                <input type="checkbox" formControlName="allowSms" [disabled]="!editing" />
-                <span>{{ 'clients.detail.fields.allowSms' | transloco }}</span>
-              </label>
-
-              <label class="toggle">
-                <input type="checkbox" formControlName="allowEmail" [disabled]="!editing" />
-                <span>{{ 'clients.detail.fields.allowEmail' | transloco }}</span>
-              </label>
-
-              <label class="toggle">
-                <input type="checkbox" formControlName="allowVoicemail" [disabled]="!editing" />
-                <span>{{ 'clients.detail.fields.allowVoicemail' | transloco }}</span>
-              </label>
-            </div>
-          </section>
-
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.tags' | transloco }}</h2>
-            <div class="tags-wrap">
-              <span *ngFor="let tag of client.tags" class="tag-pill">
-                {{ tag }}
-                <button *ngIf="client.canEditTags"
-                        type="button"
-                        class="tag-remove"
-                        (click)="removeTag(tag)">
-                  ×
-                </button>
-              </span>
-            </div>
-
-            <div *ngIf="client.canEditTags" class="tag-editor">
-              <input
-                type="text"
-                [value]="tagInput"
-                (input)="tagInput = $any($event.target).value"
-                (keydown.enter)="addTag($event)"
-                [placeholder]="'clients.detail.tags.addTagPlaceholder' | transloco"
-              />
-              <button type="button" class="btn-primary" [disabled]="tagsSaving" (click)="saveTags()">
-                {{ tagsSaving ? ('clients.detail.tags.savingTags' | transloco) : ('clients.detail.tags.saveTags' | transloco) }}
-              </button>
-            </div>
-
-            <div *ngIf="client.canEditTags && filteredTagHints.length" class="tag-hints">
-              <span class="hint-label">{{ 'clients.detail.tags.suggestions' | transloco }}</span>
-              <button
-                *ngFor="let hint of filteredTagHints"
-                type="button"
-                class="hint-chip"
-                (click)="applyTagHint(hint)">
-                {{ hint }}
-              </button>
-            </div>
-
-            <div *ngIf="tagsError" class="alert-error" role="alert">{{ tagsError }}</div>
-            <p *ngIf="!client.tags.length" class="muted">{{ 'clients.detail.tags.noTags' | transloco }}</p>
-          </section>
-
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.photo' | transloco }}</h2>
-            <div class="photo-block">
-              <img *ngIf="photoSrc"
-                   class="profile-photo"
-                [src]="photoSrc"
-                   [alt]="client.fullName + ' photo'" />
-              <div *ngIf="!client.photoUrl || !photoSrc" class="photo-placeholder">{{ 'clients.detail.photo.noPhoto' | transloco }}</div>
-            </div>
-
-            <div *ngIf="client.canUploadPhoto" class="photo-controls">
-              <input
-                #photoInput
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                (change)="onPhotoSelected($event)"
-              />
-              <button
-                type="button"
-                class="btn-primary"
-                [disabled]="photoUploading"
-                (click)="photoInput.click()">
-                {{ photoUploading ? ('clients.detail.photo.uploading' | transloco) : ('clients.detail.photo.upload' | transloco) }}
-              </button>
-            </div>
-
-            <div *ngIf="photoError" class="alert-error" role="alert">{{ photoError }}</div>
-          </section>
-
-          <section class="section">
-            <h2 class="section-title">{{ 'clients.detail.sections.notes' | transloco }}</h2>
-            <label class="field">
-              <span>{{ 'clients.detail.fields.notes' | transloco }}</span>
-              <textarea rows="4" formControlName="notes" [readonly]="!editing"></textarea>
-            </label>
-          </section>
-        </form>
-
-        <div class="section" *ngIf="client.sourceLeadId">
-          <h2 class="section-title">{{ 'clients.detail.sections.referralLink' | transloco }}</h2>
-          <a [routerLink]="['/leads']" class="link">{{ 'clients.detail.viewSourceLeadHistory' | transloco }}</a>
-        </div>
-
-        <div class="section" *ngIf="client.notes">
-          <h2 class="section-title">{{ 'clients.detail.sections.preConversionHistory' | transloco }}</h2>
-          <div class="notes-block">{{ client.notes }}</div>
-        </div>
-
-        <div class="section">
-          <app-client-timeline [clientId]="client.id" />
-        </div>
-
-        <div class="section">
-          <app-care-plan-list [clientId]="client.id" />
-        </div>
-
-        <app-client-packages [clientId]="client.id" />
-
-        <app-client-telegram [clientId]="client.id" />
-
         <div class="section">
           <app-risk-flags-panel
             [clientId]="client.id"
@@ -361,6 +102,285 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
             [canReadNotes]="hasPermission('READ_RISK_FLAG_NOTES')">
           </app-risk-flags-panel>
         </div>
+
+        <p-tabs [(value)]="activeTab">
+          <p-tablist>
+            <p-tab value="contact">{{ 'clients.detail.tabs.contact' | transloco }}</p-tab>
+            <p-tab value="tags">{{ 'clients.detail.tabs.tags' | transloco }}</p-tab>
+            <p-tab value="activity">{{ 'clients.detail.tabs.activity' | transloco }}</p-tab>
+            <p-tab value="telegram">{{ 'clients.detail.tabs.telegram' | transloco }}</p-tab>
+          </p-tablist>
+          <p-tabpanels>
+            <p-tabpanel value="contact">
+              <form [formGroup]="profileForm" class="profile-form">
+                <section class="section">
+                  <h2 class="section-title">{{ 'clients.detail.sections.basicInfo' | transloco }}</h2>
+
+                  <div class="grid two">
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.fullName' | transloco }}</label>
+                      <input type="text" formControlName="fullName" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'preferredName\')">
+                      <label>{{ 'clients.detail.fields.preferredName' | transloco }}</label>
+                      <input type="text" formControlName="preferredName" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.dateOfBirth' | transloco }}</label>
+                      <input type="date" formControlName="dateOfBirth" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'pronouns\')">
+                      <label>{{ 'clients.detail.fields.pronouns' | transloco }}</label>
+                      <input type="text" formControlName="pronouns" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.gender' | transloco }}</label>
+                      <input type="text" formControlName="sexOrGender" [readonly]="!editing" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="section">
+                  <h2 class="section-title">{{ 'clients.detail.sections.contactDetails' | transloco }}</h2>
+
+                  <div class="grid two">
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.email' | transloco }}</label>
+                      <input type="email" formControlName="email" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.phone' | transloco }}</label>
+                      <input type="text" formControlName="phone" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'secondaryPhone\')">
+                      <label>{{ 'clients.detail.fields.secondaryPhone' | transloco }}</label>
+                      <input type="text" formControlName="secondaryPhone" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'addressLine1\')">
+                      <label>{{ 'clients.detail.fields.addressLine1' | transloco }}</label>
+                      <input type="text" formControlName="addressLine1" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'addressLine2\')">
+                      <label>{{ 'clients.detail.fields.addressLine2' | transloco }}</label>
+                      <input type="text" formControlName="addressLine2" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'city\')">
+                      <label>{{ 'clients.detail.fields.city' | transloco }}</label>
+                      <input type="text" formControlName="city" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'region\')">
+                      <label>{{ 'clients.detail.fields.region' | transloco }}</label>
+                      <input type="text" formControlName="region" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'postalCode\')">
+                      <label>{{ 'clients.detail.fields.postalCode' | transloco }}</label>
+                      <input type="text" formControlName="postalCode" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field" *ngIf="showField(\'country\')">
+                      <label>{{ 'clients.detail.fields.country' | transloco }}</label>
+                      <input type="text" formControlName="country" [readonly]="!editing" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="section">
+                  <h2 class="section-title">{{ 'clients.detail.sections.referral' | transloco }}</h2>
+
+                  <div class="grid two">
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.referralSource' | transloco }}</label>
+                      <input type="text" formControlName="referralSource" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.referralContact' | transloco }}</label>
+                      <input type="text" formControlName="referralContactName" [readonly]="!editing" />
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label>{{ 'clients.detail.fields.referralNotes' | transloco }}</label>
+                    <textarea rows="3" formControlName="referralNotes" [readonly]="!editing"></textarea>
+                  </div>
+                </section>
+
+                <section class="section">
+                  <h2 class="section-title">{{ 'clients.detail.sections.emergencyContact' | transloco }}</h2>
+
+                  <div class="grid two">
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.emergencyName' | transloco }}</label>
+                      <input type="text" formControlName="emergencyContactName" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.emergencyRelationship' | transloco }}</label>
+                      <input type="text" formControlName="emergencyContactRelationship" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.emergencyPhone' | transloco }}</label>
+                      <input type="text" formControlName="emergencyContactPhone" [readonly]="!editing" />
+                    </div>
+
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.emergencyEmail' | transloco }}</label>
+                      <input type="email" formControlName="emergencyContactEmail" [readonly]="!editing" />
+                    </div>
+                  </div>
+                </section>
+
+                <section class="section">
+                  <h2 class="section-title">{{ 'clients.detail.sections.commPrefs' | transloco }}</h2>
+
+                  <div class="grid two">
+                    <div class="field">
+                      <label>{{ 'clients.detail.fields.preferredMethod' | transloco }}</label>
+                      <input type="text" formControlName="preferredCommunicationMethod"
+                             [readonly]="!editing" />
+                    </div>
+
+                    <label class="toggle">
+                      <input type="checkbox" formControlName="allowPhone" [disabled]="!editing" />
+                      <span>{{ 'clients.detail.fields.allowPhone' | transloco }}</span>
+                    </label>
+
+                    <label class="toggle">
+                      <input type="checkbox" formControlName="allowSms" [disabled]="!editing" />
+                      <span>{{ 'clients.detail.fields.allowSms' | transloco }}</span>
+                    </label>
+
+                    <label class="toggle">
+                      <input type="checkbox" formControlName="allowEmail" [disabled]="!editing" />
+                      <span>{{ 'clients.detail.fields.allowEmail' | transloco }}</span>
+                    </label>
+
+                    <label class="toggle">
+                      <input type="checkbox" formControlName="allowVoicemail" [disabled]="!editing" />
+                      <span>{{ 'clients.detail.fields.allowVoicemail' | transloco }}</span>
+                    </label>
+                  </div>
+                </section>
+
+                <section class="section" *ngIf="showPhoto()">
+                  <h2 class="section-title">{{ 'clients.detail.sections.photo' | transloco }}</h2>
+                  <div class="photo-block">
+                    <img *ngIf="photoSrc"
+                         class="profile-photo"
+                      [src]="photoSrc"
+                         [alt]="client.fullName + ' photo'" />
+                    <div *ngIf="!client.photoUrl || !photoSrc" class="photo-placeholder">{{ 'clients.detail.photo.noPhoto' | transloco }}</div>
+                  </div>
+
+                  <div *ngIf="client.canUploadPhoto" class="photo-controls">
+                    <input
+                      #photoInput
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      (change)="onPhotoSelected($event)"
+                    />
+                    <button
+                      type="button"
+                      class="btn-primary"
+                      [disabled]="photoUploading"
+                      (click)="photoInput.click()">
+                      {{ photoUploading ? ('clients.detail.photo.uploading' | transloco) : ('clients.detail.photo.upload' | transloco) }}
+                    </button>
+                  </div>
+
+                  <div *ngIf="photoError" class="alert-error" role="alert">{{ photoError }}</div>
+                </section>
+              </form>
+              <div class="section" *ngIf="client.sourceLeadId">
+                <h2 class="section-title">{{ 'clients.detail.sections.referralLink' | transloco }}</h2>
+                <a [routerLink]="['/leads']" class="link">{{ 'clients.detail.viewSourceLeadHistory' | transloco }}</a>
+              </div>
+            </p-tabpanel>
+
+            <p-tabpanel value="tags">
+                <section class="section">
+                  <h2 class="section-title">{{ 'clients.detail.sections.tags' | transloco }}</h2>
+                  <div class="tags-wrap">
+                    <span *ngFor="let tag of client.tags" class="tag-pill">
+                      {{ tag }}
+                      <button *ngIf="client.canEditTags"
+                              type="button"
+                              class="tag-remove"
+                              (click)="removeTag(tag)">
+                        ×
+                      </button>
+                    </span>
+                  </div>
+
+                  <div *ngIf="client.canEditTags" class="tag-editor">
+                    <input
+                      type="text"
+                      [value]="tagInput"
+                      (input)="tagInput = $any($event.target).value"
+                      (keydown.enter)="addTag($event)"
+                      [placeholder]="'clients.detail.tags.addTagPlaceholder' | transloco"
+                    />
+                    <button type="button" class="btn-primary" [disabled]="tagsSaving" (click)="saveTags()">
+                      {{ tagsSaving ? ('clients.detail.tags.savingTags' | transloco) : ('clients.detail.tags.saveTags' | transloco) }}
+                    </button>
+                  </div>
+
+                  <div *ngIf="client.canEditTags && filteredTagHints.length" class="tag-hints">
+                    <span class="hint-label">{{ 'clients.detail.tags.suggestions' | transloco }}</span>
+                    <button
+                      *ngFor="let hint of filteredTagHints"
+                      type="button"
+                      class="hint-chip"
+                      (click)="applyTagHint(hint)">
+                      {{ hint }}
+                    </button>
+                  </div>
+
+                  <div *ngIf="tagsError" class="alert-error" role="alert">{{ tagsError }}</div>
+                  <p *ngIf="!client.tags.length" class="muted">{{ 'clients.detail.tags.noTags' | transloco }}</p>
+                </section>
+            </p-tabpanel>
+
+            <p-tabpanel value="activity">
+              <div [formGroup]="profileForm" class="profile-form">
+                <section class="section">
+                  <h2 class="section-title">{{ 'clients.detail.sections.notes' | transloco }}</h2>
+                  <div class="field">
+                    <label>{{ 'clients.detail.fields.notes' | transloco }}</label>
+                    <textarea rows="4" formControlName="notes" [readonly]="!editing"></textarea>
+                  </div>
+                </section>
+              </div>
+              <div class="section" *ngIf="client.notes">
+                <h2 class="section-title">{{ 'clients.detail.sections.preConversionHistory' | transloco }}</h2>
+                <div class="notes-block">{{ client.notes }}</div>
+              </div>
+              <div class="section">
+                <app-client-timeline [clientId]="client.id" />
+              </div>
+              <div class="section">
+                <app-care-plan-list [clientId]="client.id" />
+              </div>
+              <app-client-packages [clientId]="client.id" />
+            </p-tabpanel>
+
+            <p-tabpanel value="telegram">
+              <app-client-telegram [clientId]="client.id" />
+            </p-tabpanel>
+          </p-tabpanels>
+        </p-tabs>
       </div>
     </div>
 
@@ -374,65 +394,51 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
     />
   `,
   styles: [`
-    .page { padding: 2rem; max-width: 980px; margin: 0 auto; }
-    .sub { margin: .35rem 0 0; color: #64748B; font-size: .85rem; }
+    .page { padding: var(--spacing-xl); max-width: 980px; margin: 0 auto; }
+    .sub { margin: .35rem 0 0; color: var(--color-text-secondary); font-size: .85rem; }
     .back-link {
-      display: inline-block; margin-bottom: 1.5rem;
-      color: #0EA5A0; text-decoration: none; font-size: .9375rem;
+      display: inline-block; margin-bottom: var(--spacing-lg);
+      color: var(--color-accent); text-decoration: none; font-size: .9375rem;
     }
     .back-link:hover { text-decoration: underline; }
     .page-header {
-      display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: var(--spacing-md); margin-bottom: var(--spacing-lg);
     }
     h1 { margin: 0; font-size: 1.5rem; }
-    .header-badges { display: flex; gap: .5rem; align-items: center; }
+    .header-badges { display: flex; gap: var(--spacing-sm); align-items: center; }
+    .advanced-toggle {
+      margin-left: auto; font-size: .9rem; cursor: pointer;
+      color: var(--color-text-secondary);
+    }
+    .advanced-toggle input { margin-right: var(--spacing-sm); }
     .badge-client {
       padding: .2rem .7rem; background: #F0FDF4;
       border-radius: 999px; font-size: .8rem; font-weight: 600; color: #166534;
     }
     .badge-at-risk {
-      padding: .2rem .7rem; background: #FEF2F2;
+      padding: .2rem .7rem; background: var(--color-error-bg);
       border-radius: 999px; font-size: .8rem; font-weight: 600; color: #991B1B;
       cursor: default;
     }
-    .section { margin-bottom: 2rem; }
+    .section { margin-bottom: var(--spacing-xl); }
     .profile-form { display: block; }
     .grid.two {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: .85rem 1rem;
+      gap: 0 var(--spacing-md);
     }
-    .field { display: flex; flex-direction: column; gap: .35rem; margin-bottom: .75rem; }
-    .field span { font-size: .85rem; color: #64748B; }
-    .field input, .field textarea {
-      border: 1px solid #CBD5E1; border-radius: 8px; padding: .55rem .7rem;
-      font: inherit; background: #fff;
-    }
-    .field input[readonly], .field textarea[readonly] {
-      background: #F8FAFC;
-    }
-    .toggle { display: inline-flex; align-items: center; gap: .5rem; color: #1E293B; }
+    .toggle { display: inline-flex; align-items: center; gap: var(--spacing-sm); color: var(--color-text-primary); }
     .section-title {
-      font-size: 1rem; font-weight: 600; color: #374151;
-      border-bottom: 1.5px solid #E2E8F0; padding-bottom: .5rem; margin-bottom: 1rem;
+      font-size: 1rem; font-weight: 600; color: var(--color-text-primary);
+      border-bottom: 1.5px solid var(--color-border); padding-bottom: var(--spacing-sm);
+      margin-bottom: var(--spacing-md);
     }
     .toolbar {
-      display: flex; justify-content: flex-end; margin-bottom: 1rem;
+      display: flex; justify-content: flex-end; margin-bottom: var(--spacing-md);
     }
-    .edit-actions { display: inline-flex; gap: .5rem; align-items: center; }
-    .therapist-select {
-      border: 1px solid #CBD5E1; border-radius: 8px; padding: .45rem .65rem;
-      font: inherit; background: #fff; color: #1E293B; cursor: pointer;
-    }
-    .btn-primary, .btn-ghost {
-      border-radius: 8px; padding: .5rem .85rem; border: 1px solid transparent;
-      font-weight: 600; cursor: pointer;
-    }
-    .btn-primary { background: #0EA5A0; color: #fff; }
-    .btn-primary:disabled { opacity: .7; cursor: default; }
-    .btn-ghost { background: #fff; border-color: #CBD5E1; color: #334155; }
-    .link { color: #0EA5A0; text-decoration: underline; }
-    .muted { color: #64748B; margin: 0; }
-    .tags-wrap { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .75rem; }
+    .edit-actions { display: inline-flex; gap: var(--spacing-sm); align-items: center; }
+    .link { color: var(--color-accent); text-decoration: underline; }
+    .muted { color: var(--color-text-secondary); margin: 0; }
+    .tags-wrap { display: flex; gap: var(--spacing-sm); flex-wrap: wrap; margin-bottom: .75rem; }
     .tag-pill {
       display: inline-flex; align-items: center; gap: .4rem;
       background: #ECFEFF; color: #155E75; border: 1px solid #A5F3FC;
@@ -442,16 +448,20 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
       border: 0; background: transparent; color: #155E75; cursor: pointer;
       font-size: 1rem; line-height: 1;
     }
-    .tag-editor { display: flex; gap: .5rem; align-items: center; margin-bottom: .75rem; }
+    .tag-editor { display: flex; gap: var(--spacing-sm); align-items: center; margin-bottom: .75rem; }
     .tag-editor input {
-      border: 1px solid #CBD5E1; border-radius: 8px; padding: .5rem .65rem;
-      font: inherit; min-width: 280px;
+      border: 1.5px solid var(--color-border); border-radius: var(--radius-md);
+      padding: .5rem .65rem; font: inherit; min-width: 280px;
+    }
+    .tag-editor input:focus {
+      outline: none; border-color: var(--color-accent);
+      box-shadow: 0 0 0 4px rgba(14, 165, 160, 0.12);
     }
     .tag-hints {
       display: flex; align-items: center; flex-wrap: wrap; gap: .45rem;
       margin-bottom: .75rem;
     }
-    .hint-label { color: #64748B; font-size: .8rem; }
+    .hint-label { color: var(--color-text-secondary); font-size: .8rem; }
     .hint-chip {
       border: 1px solid #BFDBFE; background: #EFF6FF; color: #1D4ED8;
       border-radius: 999px; padding: .2rem .55rem; font-size: .76rem;
@@ -461,30 +471,32 @@ import { SoloTherapistService } from '../../../core/mode/solo-therapist.service'
     .photo-block { margin-bottom: .75rem; }
     .profile-photo {
       width: 120px; height: 120px; object-fit: cover;
-      border-radius: 16px; border: 1px solid #E2E8F0;
+      border-radius: 16px; border: 1px solid var(--color-border);
     }
     .photo-placeholder {
       width: 120px; height: 120px; display: grid; place-items: center;
-      border: 1px dashed #CBD5E1; border-radius: 16px; color: #64748B;
+      border: 1px dashed var(--color-border); border-radius: 16px; color: var(--color-text-secondary);
       font-size: .8rem; text-align: center; padding: .4rem;
     }
     .photo-controls { display: flex; align-items: center; gap: .6rem; }
     .photo-controls input[type="file"] { display: none; }
     .notes-block {
-      background: #F9FAFB; border: 1px solid #E2E8F0; border-radius: 8px;
-      padding: 1rem; font-size: .9375rem; white-space: pre-wrap; color: #374151;
+      background: var(--color-input-readonly-bg); border: 1px solid var(--color-border);
+      border-radius: var(--radius-md); padding: var(--spacing-md); font-size: .9375rem;
+      white-space: pre-wrap; color: var(--color-input-readonly-text);
     }
-    .state-msg { color: #64748B; padding: 2rem 0; text-align: center; }
+    .state-msg { color: var(--color-text-secondary); padding: var(--spacing-xl) 0; text-align: center; }
     .alert-error {
-      padding: .75rem 1rem; background: #FEF2F2;
-      border: 1px solid #FECACA; border-radius: 8px;
-      color: #DC2626; margin-bottom: 1rem; font-size: .875rem;
+      padding: .75rem 1rem; background: var(--color-error-bg);
+      border: 1px solid var(--color-error-border); border-radius: var(--radius-md);
+      color: var(--color-error); margin-bottom: var(--spacing-md); font-size: .875rem;
     }
   `]
 })
 export class ClientDetailComponent implements OnInit, OnDestroy {
   private static readonly PHOTO_MAX_BYTES = 5 * 1024 * 1024;
   private static readonly TAG_HINT_STORAGE_KEY = 'clients.recent-tags';
+  private static readonly ADVANCED_MODE_STORAGE_KEY = 'clientProfile.advancedMode';
   private static readonly DEFAULT_TAG_HINTS = [
     'priority',
     'follow-up',
@@ -500,6 +512,8 @@ export class ClientDetailComponent implements OnInit, OnDestroy {
   loading = false;
   saving = false;
   editing = false;
+  activeTab: string | number = 'contact';
+  advancedMode = ClientDetailComponent.readAdvancedMode();
   tagInput = '';
   tagsSaving = false;
   photoUploading = false;
@@ -783,6 +797,40 @@ export class ClientDetailComponent implements OnInit, OnDestroy {
       }
     }
     return unique;
+  }
+
+  /** Persists the Advanced mode choice so it applies to every client profile. */
+  onAdvancedModeChange(event: Event): void {
+    this.advancedMode = (event.target as HTMLInputElement).checked;
+    try {
+      localStorage.setItem(ClientDetailComponent.ADVANCED_MODE_STORAGE_KEY, String(this.advancedMode));
+    } catch {
+      // storage unavailable — keep the choice for this page view only
+    }
+  }
+
+  /**
+   * Whether a rarely used field is visible: always in advanced mode, otherwise only when the
+   * loaded client already holds a value (so stored data is never hidden).
+   */
+  showField(controlName: string): boolean {
+    if (this.advancedMode) {
+      return true;
+    }
+    const value = (this.client as unknown as Record<string, unknown> | null)?.[controlName];
+    return value !== null && value !== undefined && String(value).trim() !== '';
+  }
+
+  showPhoto(): boolean {
+    return this.advancedMode || !!this.client?.photoUrl;
+  }
+
+  private static readAdvancedMode(): boolean {
+    try {
+      return localStorage.getItem(ClientDetailComponent.ADVANCED_MODE_STORAGE_KEY) === 'true';
+    } catch {
+      return false;
+    }
   }
 
   onPhotoSelected(event: Event): void {
